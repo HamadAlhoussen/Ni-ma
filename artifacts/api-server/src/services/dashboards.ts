@@ -7,6 +7,7 @@ import { listBatches, rows, verifiedPickups, weeklyMeals } from "./queries";
 export async function donorDashboard(orgId: number) {
   const [totals] = await rows<{ activeCount: number; collectedCount: number; verifiedMeals: number }>(sql`
     SELECT
+      (100.0*count(*)/nullif((select count(*) from food_batches where donor_id=${orgId} and status in ('collected','expired')),0))::float8 as "successRate",
       (SELECT COUNT(*)::int FROM food_batches WHERE donor_id = ${orgId}
         AND status IN ('available', 'reserved', 'fallback')) AS "activeCount",
       COUNT(*)::int AS "collectedCount", COALESCE(SUM(v.meals), 0)::int AS "verifiedMeals"
@@ -38,7 +39,7 @@ export async function charityDashboard(orgId: number) {
     JOIN organizations o ON o.id = b.donor_id
     LEFT JOIN ${verifiedPickups} ON v.batch_id = c.batch_id AND c.status = 'collected'
     WHERE c.charity_id = ${orgId}
-    ORDER BY c.reserved_at DESC LIMIT 30`);
+    ORDER BY c.reserved_at DESC`);
   const [totals] = await rows<{ collectedCount: number; collectedMeals: number }>(sql`
     SELECT COUNT(*)::int AS "collectedCount", COALESCE(SUM(v.meals), 0)::int AS "collectedMeals"
     FROM ${verifiedPickups} WHERE v.charity_id = ${orgId}`);
@@ -69,7 +70,9 @@ export async function adminDashboard() {
       (SELECT COUNT(*)::int FROM food_batches WHERE status = 'cancelled') AS "cancelledBatches"`);
   const statusCounts = await rows(sql`SELECT status, COUNT(*)::int AS count FROM food_batches GROUP BY status ORDER BY status`);
   const [counts] = await rows<{ donorCount: number; charityCount: number; pendingVerification: number; safetyHolds: number }>(sql`
-    SELECT COUNT(*) FILTER (WHERE org_type = 'donor')::int AS "donorCount",
+    SELECT (select count(*)::int from ${verifiedPickups}) as "successfulPickups",
+      (select count(*)::int from organizations org join users u on u.id=org.user_id where u.status='active' and org.is_verified) as "activeOrgs",
+      COUNT(*) FILTER (WHERE org_type = 'donor')::int AS "donorCount",
       COUNT(*) FILTER (WHERE org_type = 'charity')::int AS "charityCount",
       COUNT(*) FILTER (WHERE NOT is_verified)::int AS "pendingVerification",
       (SELECT COUNT(*)::int FROM food_batches WHERE is_safety_hold AND status NOT IN ('collected', 'cancelled')) AS "safetyHolds"
@@ -88,13 +91,13 @@ export async function adminDashboard() {
       (SELECT COALESCE(SUM(funded_meals), 0)::int FROM batch_funding) AS "fundedMeals"`);
   // Money stays in exact numeric and is never combined across currencies.
   const totals = await rows(sql`
-    SELECT a.currency, SUM(a.budget)::numeric(16,2)::text AS budget,
-      SUM(f.accrued)::numeric(16,2)::text AS accrued,
-      (SUM(a.budget) - SUM(f.accrued))::numeric(16,2)::text AS remaining
+    SELECT a.currency, coalesce(SUM(a.budget) filter(where ${current}),0)::text AS budget,
+      SUM(f.accrued)::text AS accrued,
+      coalesce(sum(a.budget-f.accrued) filter(where ${current}),0)::text AS remaining
     FROM sponsorship_agreements a
     JOIN sponsors s ON s.id = a.sponsor_id
     CROSS JOIN LATERAL (SELECT COALESCE(SUM(amount), 0) AS accrued FROM batch_funding WHERE agreement_id = a.id) f
-    WHERE ${current}
+    WHERE (${current}) or f.accrued>0
     GROUP BY a.currency ORDER BY a.currency`);
 
   return {

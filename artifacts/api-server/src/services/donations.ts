@@ -175,6 +175,11 @@ export async function batchDetail(id: number, user: AuthUser, claimId?: number) 
     throw missing();
   }
 
+  const [receipt] = claim?.status === 'collected' && user.role !== 'donor' ? await rows(sql`
+    select h.variance_reason as "varianceReason", h.notes, h.handover_time::text as "collectedAt",
+    exists(select 1 from handover_photos where handover_id=h.id and photo_type='pickup') as "hasPickup",
+    exists(select 1 from handover_photos where handover_id=h.id and photo_type='delivery') as "hasDelivery"
+    from handovers h where h.claim_id=${claim.id}`) : [];
   const contactAllowed = !isCharity || claim?.status === "reserved";
   const [checklist] = await rows<{ prepTime: string | null; confirmedAt: string }>(sql`
     SELECT packaging_condition AS "packagingCondition", storage_method AS "storageMethod",
@@ -207,7 +212,7 @@ export async function batchDetail(id: number, user: AuthUser, claimId?: number) 
       prepTime: checklist!.prepTime ? date(checklist!.prepTime) : null,
       confirmedAt: date(checklist!.confirmedAt),
     },
-    claim: claim ? { ...claim, reservedAt: date(claim.reservedAt), expiresAt: date(claim.expiresAt) } : null,
+    claim: claim ? { ...claim, ...(receipt??{}), reservedAt: date(claim.reservedAt), expiresAt: date(claim.expiresAt) } : null,
     // Charities get state changes only, without names or other parties.
     events: (isCharity ? events.filter((e) => (e as unknown as { action: string }).action === "batch_published") : events)
       .map((e) => ({ ...e, createdAt: date(e.createdAt), ...(isCharity && { actorName: null }) })),

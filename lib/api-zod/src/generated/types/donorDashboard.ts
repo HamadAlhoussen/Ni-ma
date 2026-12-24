@@ -10,6 +10,8 @@ import type { DayMeals } from './dayMeals';
 
 export interface DonorDashboard {
   serverTime: Date;
+  /** @nullable */
+  successRate: number | null;
   activeCount: number;
   collectedCount: number;
   verifiedMeals: number;

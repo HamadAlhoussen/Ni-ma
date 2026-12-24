@@ -57,7 +57,7 @@ export function OrgMark({
     >
       {logoUrl && !failed ? (
         <img
-          src={assetUrl(logoUrl)}
+          src={logoUrl.startsWith("blob:") ? logoUrl : assetUrl(logoUrl)}
           alt=""
           className="size-full object-contain"
           onError={() => setFailed(true)}

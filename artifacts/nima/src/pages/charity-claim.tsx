@@ -1,3 +1,4 @@
+import {Pickup,Success,Evidence} from "@/components/pickup";
 import { useParams } from 'react-router-dom';
 import {
   getGetClaimQueryKey,
@@ -128,7 +129,9 @@ function ClaimView({ detail, claim }: { detail: BatchDetail; claim: ClaimInfo })
       {active || claim.status === 'collected' ? (
         <Stages detail={detail} claim={claim} />
       ) : null}
+      {claim.status === "collected" && detail.batch.receivedMeals ? <><Success meals={detail.batch.receivedMeals} id={detail.batch.id}/><Evidence claim={claim}/></> : null}
       <DetailLayout
+        lead={active ? <Pickup key={claim.id} claim={claim} detail={detail}/> : undefined}
         detail={detail}
         side={
           <>

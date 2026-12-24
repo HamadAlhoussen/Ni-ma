@@ -45,7 +45,7 @@ const STEPS = [
   },
 ];
 
-function PartnerCard({ partner }: { partner: Partner }) {
+export function PartnerCard({ partner }: { partner: Partner }) {
   const link = safeLink(partner.link);
   return (
     <article
@@ -131,7 +131,7 @@ function SponsorCard({ sponsor }: { sponsor: PublicSponsor }) {
 export default function Landing() {
   const { user } = useAuth();
   const landing = useGetLanding({
-    query: { queryKey: getGetLandingQueryKey() },
+    query: { queryKey: getGetLandingQueryKey(), refetchInterval: 5000, staleTime: 0 },
   });
   const { data } = landing;
   const [menuOpen, setMenuOpen] = useState(false);

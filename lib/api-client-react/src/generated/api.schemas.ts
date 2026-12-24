@@ -5,6 +5,180 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface PickupInput {
+  count: string;
+  reason?: string;
+  notes?: string;
+  pickup: Blob | File;
+  delivery?: Blob | File;
+}
+
+export interface Receipt {
+  /** @minimum 0 */
+  id: number;
+  /** @minimum 0 */
+  meals: number;
+  delivery: boolean;
+}
+
+export type PartnerInputConsent = typeof PartnerInputConsent[keyof typeof PartnerInputConsent];
+
+
+export const PartnerInputConsent = {
+  yes: 'yes',
+  no: 'no',
+} as const;
+
+export type PartnerInputRemove = typeof PartnerInputRemove[keyof typeof PartnerInputRemove];
+
+
+export const PartnerInputRemove = {
+  yes: 'yes',
+  no: 'no',
+} as const;
+
+export interface PartnerInput {
+  description: string;
+  link: string;
+  consent: PartnerInputConsent;
+  logo?: Blob | File;
+  remove?: PartnerInputRemove;
+}
+
+export type PartnerProfileDonorType = typeof PartnerProfileDonorType[keyof typeof PartnerProfileDonorType];
+
+
+export const PartnerProfileDonorType = {
+  restaurant: 'restaurant',
+  wedding_hall: 'wedding_hall',
+  caterer: 'caterer',
+} as const;
+
+export interface PartnerProfile {
+  id: number;
+  donorType: PartnerProfileDonorType;
+  name: string;
+  description: string;
+  link: string;
+  consent: boolean;
+  featured: boolean;
+  logoUrl: string;
+  /** @minimum 0 */
+  meals: number;
+}
+
+export type SponsorInputKind = typeof SponsorInputKind[keyof typeof SponsorInputKind];
+
+
+export const SponsorInputKind = {
+  company: 'company',
+  ngo: 'ngo',
+} as const;
+
+export type SponsorInputConsent = typeof SponsorInputConsent[keyof typeof SponsorInputConsent];
+
+
+export const SponsorInputConsent = {
+  yes: 'yes',
+  no: 'no',
+} as const;
+
+export type SponsorInputFeatured = typeof SponsorInputFeatured[keyof typeof SponsorInputFeatured];
+
+
+export const SponsorInputFeatured = {
+  yes: 'yes',
+  no: 'no',
+} as const;
+
+export type SponsorInputActive = typeof SponsorInputActive[keyof typeof SponsorInputActive];
+
+
+export const SponsorInputActive = {
+  yes: 'yes',
+  no: 'no',
+} as const;
+
+export type SponsorInputRemove = typeof SponsorInputRemove[keyof typeof SponsorInputRemove];
+
+
+export const SponsorInputRemove = {
+  yes: 'yes',
+  no: 'no',
+} as const;
+
+export interface SponsorInput {
+  id?: string;
+  name: string;
+  kind: SponsorInputKind;
+  link: string;
+  consent: SponsorInputConsent;
+  featured: SponsorInputFeatured;
+  active: SponsorInputActive;
+  logo?: Blob | File;
+  remove?: SponsorInputRemove;
+}
+
+export type SponsorRecordKind = typeof SponsorRecordKind[keyof typeof SponsorRecordKind];
+
+
+export const SponsorRecordKind = {
+  company: 'company',
+  ngo: 'ngo',
+} as const;
+
+export interface SponsorRecord {
+  /** @minimum 0 */
+  id: number;
+  name: string;
+  kind: SponsorRecordKind;
+  link: string;
+  consent: boolean;
+  featured: boolean;
+  active: boolean;
+  logoUrl: string;
+}
+
+export interface AgreementInput {
+  /** @minimum 0 */
+  id?: number;
+  /** @minimum 0 */
+  sponsorId: number;
+  start: string;
+  end: string;
+  budget: string;
+  currency: string;
+  fee: string;
+  active: boolean;
+}
+
+export interface AgreementRecord {
+  /** @minimum 0 */
+  id: number;
+  /** @minimum 0 */
+  sponsorId: number;
+  start: string;
+  end: string;
+  budget: string;
+  currency: string;
+  fee: string;
+  active: boolean;
+  accrued: string;
+  remaining: string;
+  /** @minimum 0 */
+  meals: number;
+}
+
+export interface Register {
+  sponsors: SponsorRecord[];
+  agreements: AgreementRecord[];
+}
+
+export interface SavedRecord {
+  /** @minimum 0 */
+  id: number;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -207,6 +381,8 @@ export interface Claim {
 
 export interface DonorDashboard {
   serverTime: string;
+  /** @nullable */
+  successRate: number | null;
   activeCount: number;
   collectedCount: number;
   verifiedMeals: number;
@@ -275,6 +451,8 @@ export interface Activity {
 
 export interface AdminDashboard {
   serverTime: string;
+  activeOrgs: number;
+  successfulPickups: number;
   kpis: Kpis;
   statusCounts: StatusCount[];
   weeklyMeals: DayMeals[];
@@ -559,6 +737,14 @@ export interface ClaimInfo {
   charityContact: string;
   vehicleType: TransportType;
   vehicleCapacity: number;
+  hasPickup?: boolean;
+  hasDelivery?: boolean;
+  /** @nullable */
+  varianceReason?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  /** @nullable */
+  collectedAt?: string | null;
 }
 
 export interface BatchDetail {

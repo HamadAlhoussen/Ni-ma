@@ -1,3 +1,7 @@
+import * as partners from '../controllers/partners';
+import { evidenceUpload,logoUpload } from '../middlewares/upload';
+import { collect } from '../services/pickup';
+import { evidence,logo } from '../services/media';
 import { Router, type IRouter } from "express";
 import * as auth from "../controllers/auth";
 import * as dashboards from "../controllers/dashboards";
@@ -11,6 +15,7 @@ import healthRouter from "./health";
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.get("/logos/:name",logo);
 router.get("/public/landing", dashboards.getLanding);
 
 router.get("/auth/session", auth.getSession);
@@ -21,6 +26,8 @@ router.get("/donor/dashboard", requireUser("donor"), requireVerified, dashboards
 router.get("/charity/dashboard", requireUser("charity"), requireVerified, dashboards.getCharityDashboard);
 
 const donor = [requireUser("donor"), requireVerified];
+router.get('/donor/partner',donor,partners.profile);
+router.post('/donor/partner',donor,logoUpload,partners.saveProfile);
 router.get("/donor/form-defaults", donor, donations.defaults);
 router.post("/donor/batch-images", donor, imageUpload, donations.uploadImage);
 router.post("/donor/batches", donor, donations.create);
@@ -32,6 +39,8 @@ router.get("/batches/:id/image", member, donations.image);
 router.post("/batches/:id/cancel", member, donations.cancel);
 
 const charity = [requireUser("charity"), requireVerified];
+router.post('/charity/claims/:id/collect',charity,evidenceUpload,collect);
+router.get('/evidence/:id/:kind',requireUser('charity','admin'),requireVerified,evidence);
 router.get("/charity/vehicles", charity, donations.listVehicles);
 router.post("/charity/vehicles", charity, donations.createVehicle);
 router.patch("/charity/vehicles/:id", charity, donations.updateVehicle);
@@ -44,6 +53,9 @@ router.post("/notifications/:id/read", requireUser(), notifications.markRead);
 
 const admin: IRouter = Router();
 admin.use(requireUser("admin"));
+admin.get('/sponsors',partners.register);
+admin.post('/sponsors',logoUpload,partners.saveSponsor);
+admin.post('/agreements',partners.saveAgreement);
 admin.get("/dashboard", dashboards.getAdminDashboard);
 admin.get("/organizations", organizations.list);
 admin.post("/organizations", organizations.create);

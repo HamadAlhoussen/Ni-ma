@@ -1,3 +1,4 @@
+import {Evidence} from "@/components/pickup";
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
@@ -86,6 +87,7 @@ export default function AdminBatch() {
                         ) : null}
                       </section>
                     ) : null}
+                    {claim?.status === "collected" ? <Evidence claim={claim}/> : null}
                     <PartiesPanel detail={detail} />
                     <EventTimeline events={detail.events} />
                   </>

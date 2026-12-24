@@ -120,7 +120,7 @@ export default function DonorDashboard() {
           أهلاً بعودتك، {user?.organizationName ?? user?.fullName}
         </h1>
         <p className="mt-1 text-muted-foreground">
-          تابع تبرعاتك النشطة والوجبات التي وصلت إلى مستحقيها.
+          تابع تبرعاتك النشطة والوجبات التي استلمتها الجمعيات.
         </p>
         </div>
         <Link
@@ -173,6 +173,7 @@ export default function DonorDashboard() {
               </section>
 
               <section id="impact" className="panel p-5 sm:p-6">
+                <p className="mb-4 font-semibold text-primary">معدل نجاح التبرعات: {data.successRate === null ? "لا توجد بيانات" : `${data.successRate.toFixed(1)}%`}</p>
                 <WeeklyMealsChart
                   title="الوجبات المنقذة خلال آخر 7 أيام"
                   description="عدد الوجبات الموثقة يومياً من منشأتك"

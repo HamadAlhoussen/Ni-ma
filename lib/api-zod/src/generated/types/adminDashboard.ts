@@ -14,6 +14,8 @@ import type { StatusCount } from './statusCount';
 
 export interface AdminDashboard {
   serverTime: Date;
+  activeOrgs: number;
+  successfulPickups: number;
   kpis: Kpis;
   statusCounts: StatusCount[];
   weeklyMeals: DayMeals[];

@@ -88,6 +88,7 @@ export const LogoutResponse = zod.void()
 
 export const GetDonorDashboardResponse = zod.object({
   "serverTime": zod.coerce.date(),
+  "successRate": zod.number().nullable(),
   "activeCount": zod.int(),
   "collectedCount": zod.int(),
   "verifiedMeals": zod.int(),
@@ -165,6 +166,8 @@ export const GetCharityDashboardResponse = zod.object({
 
 export const GetAdminDashboardResponse = zod.object({
   "serverTime": zod.coerce.date(),
+  "activeOrgs": zod.int(),
+  "successfulPickups": zod.int(),
   "kpis": zod.object({
   "rescueRate": zod.number().nullable().describe('Percent 0-100; null = no data'),
   "avgResponseMinutes": zod.number().nullable(),
@@ -599,7 +602,12 @@ export const CreateDonationResponse = zod.object({
   "charityPhone": zod.string(),
   "charityContact": zod.string(),
   "vehicleType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
-  "vehicleCapacity": zod.int()
+  "vehicleCapacity": zod.int(),
+  "hasPickup": zod.boolean().optional(),
+  "hasDelivery": zod.boolean().optional(),
+  "varianceReason": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "collectedAt": zod.string().nullish()
 }),zod.null()]),
   "events": zod.array(zod.object({
   "id": zod.int(),
@@ -674,7 +682,12 @@ export const GetBatchResponse = zod.object({
   "charityPhone": zod.string(),
   "charityContact": zod.string(),
   "vehicleType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
-  "vehicleCapacity": zod.int()
+  "vehicleCapacity": zod.int(),
+  "hasPickup": zod.boolean().optional(),
+  "hasDelivery": zod.boolean().optional(),
+  "varianceReason": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "collectedAt": zod.string().nullish()
 }),zod.null()]),
   "events": zod.array(zod.object({
   "id": zod.int(),
@@ -758,7 +771,12 @@ export const CancelBatchResponse = zod.object({
   "charityPhone": zod.string(),
   "charityContact": zod.string(),
   "vehicleType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
-  "vehicleCapacity": zod.int()
+  "vehicleCapacity": zod.int(),
+  "hasPickup": zod.boolean().optional(),
+  "hasDelivery": zod.boolean().optional(),
+  "varianceReason": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "collectedAt": zod.string().nullish()
 }),zod.null()]),
   "events": zod.array(zod.object({
   "id": zod.int(),
@@ -895,7 +913,12 @@ export const ReserveBatchResponse = zod.object({
   "charityPhone": zod.string(),
   "charityContact": zod.string(),
   "vehicleType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
-  "vehicleCapacity": zod.int()
+  "vehicleCapacity": zod.int(),
+  "hasPickup": zod.boolean().optional(),
+  "hasDelivery": zod.boolean().optional(),
+  "varianceReason": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "collectedAt": zod.string().nullish()
 }),zod.null()]),
   "events": zod.array(zod.object({
   "id": zod.int(),
@@ -970,7 +993,12 @@ export const GetClaimResponse = zod.object({
   "charityPhone": zod.string(),
   "charityContact": zod.string(),
   "vehicleType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
-  "vehicleCapacity": zod.int()
+  "vehicleCapacity": zod.int(),
+  "hasPickup": zod.boolean().optional(),
+  "hasDelivery": zod.boolean().optional(),
+  "varianceReason": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "collectedAt": zod.string().nullish()
 }),zod.null()]),
   "events": zod.array(zod.object({
   "id": zod.int(),
@@ -1055,7 +1083,12 @@ export const ReleaseClaimResponse = zod.object({
   "charityPhone": zod.string(),
   "charityContact": zod.string(),
   "vehicleType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
-  "vehicleCapacity": zod.int()
+  "vehicleCapacity": zod.int(),
+  "hasPickup": zod.boolean().optional(),
+  "hasDelivery": zod.boolean().optional(),
+  "varianceReason": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "collectedAt": zod.string().nullish()
 }),zod.null()]),
   "events": zod.array(zod.object({
   "id": zod.int(),
@@ -1195,7 +1228,12 @@ export const RecordAcceptanceResponse = zod.object({
   "charityPhone": zod.string(),
   "charityContact": zod.string(),
   "vehicleType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
-  "vehicleCapacity": zod.int()
+  "vehicleCapacity": zod.int(),
+  "hasPickup": zod.boolean().optional(),
+  "hasDelivery": zod.boolean().optional(),
+  "varianceReason": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "collectedAt": zod.string().nullish()
 }),zod.null()]),
   "events": zod.array(zod.object({
   "id": zod.int(),
@@ -1274,7 +1312,12 @@ export const StartBackupOutreachResponse = zod.object({
   "charityPhone": zod.string(),
   "charityContact": zod.string(),
   "vehicleType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
-  "vehicleCapacity": zod.int()
+  "vehicleCapacity": zod.int(),
+  "hasPickup": zod.boolean().optional(),
+  "hasDelivery": zod.boolean().optional(),
+  "varianceReason": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "collectedAt": zod.string().nullish()
 }),zod.null()]),
   "events": zod.array(zod.object({
   "id": zod.int(),
@@ -1358,7 +1401,12 @@ export const ClearSafetyHoldResponse = zod.object({
   "charityPhone": zod.string(),
   "charityContact": zod.string(),
   "vehicleType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
-  "vehicleCapacity": zod.int()
+  "vehicleCapacity": zod.int(),
+  "hasPickup": zod.boolean().optional(),
+  "hasDelivery": zod.boolean().optional(),
+  "varianceReason": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "collectedAt": zod.string().nullish()
 }),zod.null()]),
   "events": zod.array(zod.object({
   "id": zod.int(),
@@ -1443,7 +1491,12 @@ export const AdminReleaseClaimResponse = zod.object({
   "charityPhone": zod.string(),
   "charityContact": zod.string(),
   "vehicleType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
-  "vehicleCapacity": zod.int()
+  "vehicleCapacity": zod.int(),
+  "hasPickup": zod.boolean().optional(),
+  "hasDelivery": zod.boolean().optional(),
+  "varianceReason": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "collectedAt": zod.string().nullish()
 }),zod.null()]),
   "events": zod.array(zod.object({
   "id": zod.int(),
@@ -1465,6 +1518,153 @@ export const AdminReleaseClaimResponse = zod.object({
   "canReserve": zod.boolean(),
   "reserveBlockedReason": zod.string().nullable().describe('Arabic explanation for a charity that cannot reserve'),
   "serverTime": zod.coerce.date()
+})
+
+
+export const confirmPickupPathIdMin = 1;
+
+
+
+export const ConfirmPickupParams = zod.object({
+  "id": zod.coerce.number().int().min(confirmPickupPathIdMin)
+})
+
+export const ConfirmPickupBody = zod.object({
+  "count": zod.string(),
+  "reason": zod.string().optional(),
+  "notes": zod.string().optional(),
+  "pickup": zod.instanceof(Blob),
+  "delivery": zod.instanceof(Blob).optional()
+})
+
+export const confirmPickupResponseIdMin = 0;
+
+export const confirmPickupResponseMealsMin = 0;
+
+
+
+export const ConfirmPickupResponse = zod.object({
+  "id": zod.int().min(confirmPickupResponseIdMin),
+  "meals": zod.int().min(confirmPickupResponseMealsMin),
+  "delivery": zod.boolean()
+})
+
+
+export const getPartnerResponseMealsMin = 0;
+
+
+
+export const GetPartnerResponse = zod.object({
+  "id": zod.int(),
+  "donorType": zod.enum(['restaurant', 'wedding_hall', 'caterer']),
+  "name": zod.string(),
+  "description": zod.string(),
+  "link": zod.string(),
+  "consent": zod.boolean(),
+  "featured": zod.boolean(),
+  "logoUrl": zod.string(),
+  "meals": zod.int().min(getPartnerResponseMealsMin)
+})
+
+
+export const SavePartnerBody = zod.object({
+  "description": zod.string(),
+  "link": zod.string(),
+  "consent": zod.enum(['yes', 'no']),
+  "logo": zod.instanceof(Blob).optional(),
+  "remove": zod.enum(['yes', 'no']).optional()
+})
+
+export const savePartnerResponseIdMin = 0;
+
+
+
+export const SavePartnerResponse = zod.object({
+  "id": zod.int().min(savePartnerResponseIdMin)
+})
+
+
+export const getRegisterResponseSponsorsItemIdMin = 0;
+
+export const getRegisterResponseAgreementsItemIdMin = 0;
+
+export const getRegisterResponseAgreementsItemSponsorIdMin = 0;
+
+export const getRegisterResponseAgreementsItemMealsMin = 0;
+
+
+
+export const GetRegisterResponse = zod.object({
+  "sponsors": zod.array(zod.object({
+  "id": zod.int().min(getRegisterResponseSponsorsItemIdMin),
+  "name": zod.string(),
+  "kind": zod.enum(['company', 'ngo']),
+  "link": zod.string(),
+  "consent": zod.boolean(),
+  "featured": zod.boolean(),
+  "active": zod.boolean(),
+  "logoUrl": zod.string()
+})),
+  "agreements": zod.array(zod.object({
+  "id": zod.int().min(getRegisterResponseAgreementsItemIdMin),
+  "sponsorId": zod.int().min(getRegisterResponseAgreementsItemSponsorIdMin),
+  "start": zod.string(),
+  "end": zod.string(),
+  "budget": zod.string(),
+  "currency": zod.string(),
+  "fee": zod.string(),
+  "active": zod.boolean(),
+  "accrued": zod.string(),
+  "remaining": zod.string(),
+  "meals": zod.int().min(getRegisterResponseAgreementsItemMealsMin)
+}))
+})
+
+
+export const SaveSponsorBody = zod.object({
+  "id": zod.string().optional(),
+  "name": zod.string(),
+  "kind": zod.enum(['company', 'ngo']),
+  "link": zod.string(),
+  "consent": zod.enum(['yes', 'no']),
+  "featured": zod.enum(['yes', 'no']),
+  "active": zod.enum(['yes', 'no']),
+  "logo": zod.instanceof(Blob).optional(),
+  "remove": zod.enum(['yes', 'no']).optional()
+})
+
+export const saveSponsorResponseIdMin = 0;
+
+
+
+export const SaveSponsorResponse = zod.object({
+  "id": zod.int().min(saveSponsorResponseIdMin)
+})
+
+
+export const saveAgreementBodyIdMin = 0;
+
+export const saveAgreementBodySponsorIdMin = 0;
+
+
+
+export const SaveAgreementBody = zod.object({
+  "id": zod.int().min(saveAgreementBodyIdMin).optional(),
+  "sponsorId": zod.int().min(saveAgreementBodySponsorIdMin),
+  "start": zod.string(),
+  "end": zod.string(),
+  "budget": zod.string(),
+  "currency": zod.string(),
+  "fee": zod.string(),
+  "active": zod.boolean()
+})
+
+export const saveAgreementResponseIdMin = 0;
+
+
+
+export const SaveAgreementResponse = zod.object({
+  "id": zod.int().min(saveAgreementResponseIdMin)
 })
 
 

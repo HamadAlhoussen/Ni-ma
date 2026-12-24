@@ -442,8 +442,183 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/BatchDetail" }
+  /charity/claims/{id}/collect:
+    post:
+      operationId: confirmPickup
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: "#/components/schemas/PickupInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Receipt" }
+  /donor/partner:
+    get:
+      operationId: getPartner
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerProfile" }
+    post:
+      operationId: savePartner
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: "#/components/schemas/PartnerInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SavedRecord" }
+  /admin/sponsors:
+    get:
+      operationId: getRegister
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Register" }
+    post:
+      operationId: saveSponsor
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: "#/components/schemas/SponsorInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SavedRecord" }
+  /admin/agreements:
+    post:
+      operationId: saveAgreement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AgreementInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SavedRecord" }
 components:
   schemas:
+    PickupInput:
+      type: object
+      required: [count, pickup]
+      properties:
+        count: { type: string }
+        reason: { type: string }
+        notes: { type: string }
+        pickup: { type: string, format: binary }
+        delivery: { type: string, format: binary }
+    Receipt:
+      type: object
+      required: [id, meals, delivery]
+      properties:
+        id: { type: integer, minimum: 0 }
+        meals: { type: integer, minimum: 0 }
+        delivery: { type: boolean }
+    PartnerInput:
+      type: object
+      required: [description, link, consent]
+      properties:
+        description: { type: string }
+        link: { type: string }
+        consent: { type: string, enum: ["yes", "no"] }
+        logo: { type: string, format: binary }
+        remove: { type: string, enum: ["yes", "no"] }
+    PartnerProfile:
+      type: object
+      required: [id, donorType, name, description, link, consent, featured, logoUrl, meals]
+      properties:
+        id: { type: integer }
+        donorType: { type: string, enum: [restaurant, wedding_hall, caterer] }
+        name: { type: string }
+        description: { type: string }
+        link: { type: string }
+        consent: { type: boolean }
+        featured: { type: boolean }
+        logoUrl: { type: string }
+        meals: { type: integer, minimum: 0 }
+    SponsorInput:
+      type: object
+      required: [name, kind, link, consent, featured, active]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        kind: { type: string, enum: [company, ngo] }
+        link: { type: string }
+        consent: { type: string, enum: ["yes", "no"] }
+        featured: { type: string, enum: ["yes", "no"] }
+        active: { type: string, enum: ["yes", "no"] }
+        logo: { type: string, format: binary }
+        remove: { type: string, enum: ["yes", "no"] }
+    SponsorRecord:
+      type: object
+      required: [id, name, kind, link, consent, featured, active, logoUrl]
+      properties:
+        id: { type: integer, minimum: 0 }
+        name: { type: string }
+        kind: { type: string, enum: [company, ngo] }
+        link: { type: string }
+        consent: { type: boolean }
+        featured: { type: boolean }
+        active: { type: boolean }
+        logoUrl: { type: string }
+    AgreementInput:
+      type: object
+      required: [sponsorId, start, end, budget, currency, fee, active]
+      properties:
+        id: { type: integer, minimum: 0 }
+        sponsorId: { type: integer, minimum: 0 }
+        start: { type: string }
+        end: { type: string }
+        budget: { type: string }
+        currency: { type: string }
+        fee: { type: string }
+        active: { type: boolean }
+    AgreementRecord:
+      type: object
+      required: [id, sponsorId, start, end, budget, currency, fee, active, accrued, remaining, meals]
+      properties:
+        id: { type: integer, minimum: 0 }
+        sponsorId: { type: integer, minimum: 0 }
+        start: { type: string }
+        end: { type: string }
+        budget: { type: string }
+        currency: { type: string }
+        fee: { type: string }
+        active: { type: boolean }
+        accrued: { type: string }
+        remaining: { type: string }
+        meals: { type: integer, minimum: 0 }
+    Register:
+      type: object
+      required: [sponsors, agreements]
+      properties:
+        sponsors: { type: array, items: { $ref: "#/components/schemas/SponsorRecord" } }
+        agreements: { type: array, items: { $ref: "#/components/schemas/AgreementRecord" } }
+    SavedRecord:
+      type: object
+      required: [id]
+      properties:
+        id: { type: integer, minimum: 0 }
     HealthStatus:
       type: object
       properties:
@@ -564,9 +739,10 @@ components:
         receivedMeals: { type: ["integer", "null"] }
     DonorDashboard:
       type: object
-      required: [serverTime, activeCount, collectedCount, verifiedMeals, weeklyMeals, batches]
+      required: [serverTime, successRate, activeCount, collectedCount, verifiedMeals, weeklyMeals, batches]
       properties:
         serverTime: { type: string, format: date-time }
+        successRate: { type: [number, "null"] }
         activeCount: { type: integer }
         collectedCount: { type: integer }
         verifiedMeals: { type: integer }
@@ -639,9 +815,11 @@ components:
         createdAt: { type: string, format: date-time }
     AdminDashboard:
       type: object
-      required: [serverTime, kpis, statusCounts, weeklyMeals, donorCount, charityCount, pendingVerification, safetyHolds, queue, activity, sponsorship]
+      required: [serverTime, activeOrgs, successfulPickups, kpis, statusCounts, weeklyMeals, donorCount, charityCount, pendingVerification, safetyHolds, queue, activity, sponsorship]
       properties:
         serverTime: { type: string, format: date-time }
+        activeOrgs: { type: integer }
+        successfulPickups: { type: integer }
         kpis: { $ref: "#/components/schemas/Kpis" }
         statusCounts:
           type: array
@@ -808,6 +986,11 @@ components:
         charityContact: { type: string }
         vehicleType: { $ref: "#/components/schemas/TransportType" }
         vehicleCapacity: { type: integer }
+        hasPickup: { type: boolean }
+        hasDelivery: { type: boolean }
+        varianceReason: { type: [string, "null"] }
+        notes: { type: [string, "null"] }
+        collectedAt: { type: [string, "null"] }
     BatchDetail:
       type: object
       required: [batch, description, latitude, longitude, mapUrl, coordinatorPhone, safetyHoldReason, cancelReason, checklist, claim, events, eligibleVehicles, canCancel, canReserve, reserveBlockedReason, serverTime]

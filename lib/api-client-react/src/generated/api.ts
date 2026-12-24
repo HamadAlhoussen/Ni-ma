@@ -28,6 +28,7 @@ import type {
   AcceptanceInput,
   AccountStatusInput,
   AdminDashboard,
+  AgreementInput,
   BackupInput,
   Batch,
   BatchDetail,
@@ -45,10 +46,17 @@ import type {
   Organization,
   OrganizationInput,
   OrganizationUpdate,
+  PartnerInput,
+  PartnerProfile,
+  PickupInput,
   ReasonInput,
+  Receipt,
+  Register,
   ReleaseInput,
   ReservationInput,
+  SavedRecord,
   SessionInfo,
+  SponsorInput,
   Vehicle,
   VehicleInput,
   VehicleUpdate
@@ -2697,5 +2705,504 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getAdminReleaseClaimMutationOptions(options), queryClient);
+    }
+
+export const getConfirmPickupUrl = (id: number,) => {
+
+
+
+
+  return `/api/charity/claims/${id}/collect`
+}
+
+export const confirmPickup = async (id: number,
+    pickupInput: PickupInput, options?: Parameters<typeof customFetch>[1]): Promise<Receipt> => {
+    const formData = new FormData();
+formData.append(`count`, pickupInput.count);
+if(pickupInput.reason !== undefined) {
+ formData.append(`reason`, pickupInput.reason);
+ }
+if(pickupInput.notes !== undefined) {
+ formData.append(`notes`, pickupInput.notes);
+ }
+formData.append(`pickup`, pickupInput.pickup);
+if(pickupInput.delivery !== undefined) {
+ formData.append(`delivery`, pickupInput.delivery);
+ }
+
+  return customFetch<Receipt>(getConfirmPickupUrl(id),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+
+export const getConfirmPickupMutationKey = () => ['confirmPickup'] as const;
+
+export const getConfirmPickupMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmPickup>>, TError,ConfirmPickupMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof confirmPickup>>, TError,ConfirmPickupMutationVariables, TContext> => {
+
+const mutationKey = getConfirmPickupMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof confirmPickup>>, ConfirmPickupMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  confirmPickup(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConfirmPickupMutationResult = NonNullable<Awaited<ReturnType<typeof confirmPickup>>>
+    export type ConfirmPickupMutationBody = BodyType<PickupInput>
+    export type ConfirmPickupMutationError = ErrorType<unknown>
+    export type ConfirmPickupMutationVariables = {id: number;data: BodyType<PickupInput>}
+
+    export const useConfirmPickup = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmPickup>>, TError,ConfirmPickupMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof confirmPickup>>,
+        TError,
+        ConfirmPickupMutationVariables,
+        TContext
+      > => {
+      return useMutation(getConfirmPickupMutationOptions(options), queryClient);
+    }
+
+export const getGetPartnerUrl = () => {
+
+
+
+
+  return `/api/donor/partner`
+}
+
+export const getPartner = async ( options?: Parameters<typeof customFetch>[1]): Promise<PartnerProfile> => {
+
+  return customFetch<PartnerProfile>(getGetPartnerUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPartnerQueryKey = () => {
+    return [
+    `/api/donor/partner`
+    ] as const;
+    }
+
+
+export const getGetPartnerQueryOptions = <TData = Awaited<ReturnType<typeof getPartner>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPartner>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPartnerQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPartner>>> = ({ signal }) => getPartner({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPartner>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPartnerQueryResult = NonNullable<Awaited<ReturnType<typeof getPartner>>>
+export type GetPartnerQueryError = ErrorType<unknown>
+
+
+export function useGetPartner<TData = Awaited<ReturnType<typeof getPartner>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPartner>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPartner>>,
+          TError,
+          Awaited<ReturnType<typeof getPartner>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPartner<TData = Awaited<ReturnType<typeof getPartner>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPartner>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPartner>>,
+          TError,
+          Awaited<ReturnType<typeof getPartner>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPartner<TData = Awaited<ReturnType<typeof getPartner>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPartner>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPartner<TData = Awaited<ReturnType<typeof getPartner>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPartner>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPartnerQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSavePartnerUrl = () => {
+
+
+
+
+  return `/api/donor/partner`
+}
+
+export const savePartner = async (partnerInput: PartnerInput, options?: Parameters<typeof customFetch>[1]): Promise<SavedRecord> => {
+    const formData = new FormData();
+formData.append(`description`, partnerInput.description);
+formData.append(`link`, partnerInput.link);
+formData.append(`consent`, partnerInput.consent);
+if(partnerInput.logo !== undefined) {
+ formData.append(`logo`, partnerInput.logo);
+ }
+if(partnerInput.remove !== undefined) {
+ formData.append(`remove`, partnerInput.remove);
+ }
+
+  return customFetch<SavedRecord>(getSavePartnerUrl(),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+
+export const getSavePartnerMutationKey = () => ['savePartner'] as const;
+
+export const getSavePartnerMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof savePartner>>, TError,SavePartnerMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof savePartner>>, TError,SavePartnerMutationVariables, TContext> => {
+
+const mutationKey = getSavePartnerMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof savePartner>>, SavePartnerMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  savePartner(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SavePartnerMutationResult = NonNullable<Awaited<ReturnType<typeof savePartner>>>
+    export type SavePartnerMutationBody = BodyType<PartnerInput>
+    export type SavePartnerMutationError = ErrorType<unknown>
+    export type SavePartnerMutationVariables = {data: BodyType<PartnerInput>}
+
+    export const useSavePartner = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof savePartner>>, TError,SavePartnerMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof savePartner>>,
+        TError,
+        SavePartnerMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSavePartnerMutationOptions(options), queryClient);
+    }
+
+export const getGetRegisterUrl = () => {
+
+
+
+
+  return `/api/admin/sponsors`
+}
+
+export const getRegister = async ( options?: Parameters<typeof customFetch>[1]): Promise<Register> => {
+
+  return customFetch<Register>(getGetRegisterUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRegisterQueryKey = () => {
+    return [
+    `/api/admin/sponsors`
+    ] as const;
+    }
+
+
+export const getGetRegisterQueryOptions = <TData = Awaited<ReturnType<typeof getRegister>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRegister>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRegisterQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRegister>>> = ({ signal }) => getRegister({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRegister>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetRegisterQueryResult = NonNullable<Awaited<ReturnType<typeof getRegister>>>
+export type GetRegisterQueryError = ErrorType<unknown>
+
+
+export function useGetRegister<TData = Awaited<ReturnType<typeof getRegister>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRegister>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRegister>>,
+          TError,
+          Awaited<ReturnType<typeof getRegister>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetRegister<TData = Awaited<ReturnType<typeof getRegister>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRegister>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRegister>>,
+          TError,
+          Awaited<ReturnType<typeof getRegister>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetRegister<TData = Awaited<ReturnType<typeof getRegister>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRegister>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetRegister<TData = Awaited<ReturnType<typeof getRegister>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRegister>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetRegisterQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveSponsorUrl = () => {
+
+
+
+
+  return `/api/admin/sponsors`
+}
+
+export const saveSponsor = async (sponsorInput: SponsorInput, options?: Parameters<typeof customFetch>[1]): Promise<SavedRecord> => {
+    const formData = new FormData();
+if(sponsorInput.id !== undefined) {
+ formData.append(`id`, sponsorInput.id);
+ }
+formData.append(`name`, sponsorInput.name);
+formData.append(`kind`, sponsorInput.kind);
+formData.append(`link`, sponsorInput.link);
+formData.append(`consent`, sponsorInput.consent);
+formData.append(`featured`, sponsorInput.featured);
+formData.append(`active`, sponsorInput.active);
+if(sponsorInput.logo !== undefined) {
+ formData.append(`logo`, sponsorInput.logo);
+ }
+if(sponsorInput.remove !== undefined) {
+ formData.append(`remove`, sponsorInput.remove);
+ }
+
+  return customFetch<SavedRecord>(getSaveSponsorUrl(),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+
+export const getSaveSponsorMutationKey = () => ['saveSponsor'] as const;
+
+export const getSaveSponsorMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveSponsor>>, TError,SaveSponsorMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveSponsor>>, TError,SaveSponsorMutationVariables, TContext> => {
+
+const mutationKey = getSaveSponsorMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveSponsor>>, SaveSponsorMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveSponsor(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveSponsorMutationResult = NonNullable<Awaited<ReturnType<typeof saveSponsor>>>
+    export type SaveSponsorMutationBody = BodyType<SponsorInput>
+    export type SaveSponsorMutationError = ErrorType<unknown>
+    export type SaveSponsorMutationVariables = {data: BodyType<SponsorInput>}
+
+    export const useSaveSponsor = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveSponsor>>, TError,SaveSponsorMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveSponsor>>,
+        TError,
+        SaveSponsorMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveSponsorMutationOptions(options), queryClient);
+    }
+
+export const getSaveAgreementUrl = () => {
+
+
+
+
+  return `/api/admin/agreements`
+}
+
+export const saveAgreement = async (agreementInput: AgreementInput, options?: Parameters<typeof customFetch>[1]): Promise<SavedRecord> => {
+
+  return customFetch<SavedRecord>(getSaveAgreementUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(agreementInput)
+  }
+);}
+
+
+
+
+
+export const getSaveAgreementMutationKey = () => ['saveAgreement'] as const;
+
+export const getSaveAgreementMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveAgreement>>, TError,SaveAgreementMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveAgreement>>, TError,SaveAgreementMutationVariables, TContext> => {
+
+const mutationKey = getSaveAgreementMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveAgreement>>, SaveAgreementMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveAgreement(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveAgreementMutationResult = NonNullable<Awaited<ReturnType<typeof saveAgreement>>>
+    export type SaveAgreementMutationBody = BodyType<AgreementInput>
+    export type SaveAgreementMutationError = ErrorType<unknown>
+    export type SaveAgreementMutationVariables = {data: BodyType<AgreementInput>}
+
+    export const useSaveAgreement = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveAgreement>>, TError,SaveAgreementMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveAgreement>>,
+        TError,
+        SaveAgreementMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveAgreementMutationOptions(options), queryClient);
     }
 

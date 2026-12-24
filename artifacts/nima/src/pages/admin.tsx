@@ -91,6 +91,8 @@ function Overview({ data }: { data: AdminData }) {
   const urgent = mostUrgent(data.queue);
   const metrics = [
     ['إجمالي الوجبات المنقذة', formatNumber(kpis.verifiedMeals), 'text-primary'],
+    ['المنشآت النشطة الموثقة', formatNumber(data.activeOrgs), ''],
+    ['الاستلامات الناجحة', formatNumber(data.successfulPickups), ''],
     ['المتبرعون', formatNumber(data.donorCount), ''],
     ['الجمعيات', formatNumber(data.charityCount), ''],
     ['معدل الإنقاذ', formatNullable(kpis.rescueRate, '%'), 'text-brand-2'],
@@ -126,7 +128,7 @@ function Overview({ data }: { data: AdminData }) {
     <>
       <section
         aria-label="مؤشرات المنصة العامة"
-        className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6"
+        className="grid grid-cols-2 gap-4 lg:grid-cols-4"
       >
         {metrics.map(([label, value, color]) => (
           <article key={label} className="panel p-4">
@@ -260,7 +262,7 @@ function Overview({ data }: { data: AdminData }) {
           <div className="border-b border-border p-5">
             <SectionHeading
               title="ملخص الرعاية"
-              description="المبالغ بحسب العملة"
+              description="الميزانيات النشطة وإجمالي رسوم الخدمة المستحقة بحسب العملة" aside={<Link className="text-sm text-primary" to="/admin/sponsors">إدارة الرعاية</Link>}
             />
           </div>
           <dl className="grid grid-cols-2 divide-x divide-x-reverse divide-border border-b border-border">
@@ -286,7 +288,7 @@ function Overview({ data }: { data: AdminData }) {
                   <dl className="grid gap-2 text-[13px] sm:grid-cols-3">
                     {[
                       ['الميزانية', total.budget],
-                      ['المستحق', total.accrued],
+                      ['رسوم الخدمة المستحقة', total.accrued],
                       ['المتبقي', total.remaining],
                     ].map(([label, value]) => (
                       <div

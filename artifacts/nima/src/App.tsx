@@ -19,6 +19,8 @@ const DonationNew = lazy(() => import('@/pages/donation-new'));
 const DonorBatch = lazy(() => import('@/pages/donor-batch'));
 const CharityBatch = lazy(() => import('@/pages/charity-batch'));
 const CharityClaim = lazy(() => import('@/pages/charity-claim'));
+const Partner = lazy(() => import('@/pages/partner'));
+const Sponsors = lazy(() => import('@/pages/sponsors'));
 const Vehicles = lazy(() => import('@/pages/vehicles'));
 const AdminBatches = lazy(() => import('@/pages/admin-batches'));
 const AdminBatch = lazy(() => import('@/pages/admin-batch'));
@@ -40,6 +42,7 @@ function App() {
               <Route path="/login" element={<Login />} />
               <Route element={<ProtectedShell role="donor" />}>
                 <Route path="/donor" element={page(<DonorDashboard />)} />
+                <Route path="/donor/partner" element={page(<Partner />)} />
                 <Route path="/donor/new" element={page(<DonationNew />)} />
                 <Route
                   path="/donor/batches/:id"
@@ -62,6 +65,7 @@ function App() {
                 />
               </Route>
               <Route element={<ProtectedShell role="admin" />}>
+                <Route path="/admin/sponsors" element={page(<Sponsors />)} />
                 <Route path="/admin" element={page(<AdminDashboard />)} />
                 <Route
                   path="/admin/batches"

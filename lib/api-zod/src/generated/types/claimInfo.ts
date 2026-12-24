@@ -23,4 +23,12 @@ export interface ClaimInfo {
   charityContact: string;
   vehicleType: TransportType;
   vehicleCapacity: number;
+  hasPickup?: boolean;
+  hasDelivery?: boolean;
+  /** @nullable */
+  varianceReason?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  /** @nullable */
+  collectedAt?: string | null;
 }

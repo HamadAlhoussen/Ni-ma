@@ -134,6 +134,15 @@ const VERBS: [RegExp, string][] = [
 ];
 
 const ACTIONS: Record<string, string> = {
+  pickup_confirmed: 'توثيق الاستلام',
+  funding_accrued: 'تسجيل رسوم الخدمة المستحقة',
+  sponsor_saved: 'حفظ بيانات الراعي',
+  agreement_saved: 'حفظ اتفاقية رعاية',
+  partner_updated: 'تحديث الملف التعريفي',
+  consent_granted: 'منح موافقة الظهور',
+  consent_withdrawn: 'سحب موافقة الظهور',
+  partner_display_enabled: 'اعتماد ظهور الشريك',
+  partner_display_disabled: 'إيقاف ظهور الشريك',
   batch_published: 'نشر الدفعة',
   batch_cancelled: 'إلغاء الدفعة',
   batch_expired: 'انتهت مهلة الدفعة',

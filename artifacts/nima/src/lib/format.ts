@@ -96,7 +96,7 @@ export const formatMeals = (n: number) =>
 
 /** Groups an exact decimal string without converting it to a float. */
 export function formatDecimal(value: string): string {
-  const [whole = '0', fraction] = value.split('.');
+  const [whole = '0', fraction] = value.replace(/(\.\d{2}\d*?)0+$/, '$1').split('.');
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   return fraction ? `${grouped}.${fraction}` : grouped;
 }
