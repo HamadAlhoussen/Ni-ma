@@ -17,6 +17,12 @@ const DEFAULT_JSON_ACCEPT = "application/json, application/problem+json";
 
 let _baseUrl: string | null = null;
 let _authTokenGetter: AuthTokenGetter | null = null;
+let _csrfToken: string | null = null;
+
+/** Sent as X-CSRF-Token on every state-changing request (cookie sessions). */
+export function setCsrfToken(token: string | null): void {
+  _csrfToken = token;
+}
 
 /**
  * Set a base URL that is prepended to every relative request URL
@@ -356,6 +362,10 @@ export async function customFetch<T = unknown>(
     if (token) {
       headers.set("authorization", `Bearer ${token}`);
     }
+  }
+
+  if (_csrfToken && method !== "GET" && method !== "HEAD") {
+    headers.set("x-csrf-token", _csrfToken);
   }
 
   const requestInfo = { method, url: resolveUrl(input) };

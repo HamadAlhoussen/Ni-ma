@@ -1,45 +1,37 @@
-# [Project name]
+# Ni'ma (نِعمة)
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Arabic RTL website that passes surplus, never-served food from restaurants and wedding venues to verified charities.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
-
-## Stack
-
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- Workflows: `artifacts/nima: web` (site) and `artifacts/api-server: API Server` (/api)
+- `pnpm run db:migrate` — apply pending SQL files in `lib/db/migrations` once each
+- `pnpm run db:seed` — fictional demo data (development only); rerun to refresh open donation deadlines
+- `pnpm run check` — typecheck; `pnpm test` — auth/authorization checks (needs API running and seed data)
+- `pnpm --filter @workspace/api-spec run codegen` — after editing the OpenAPI spec
+- Env: `DATABASE_URL`, `SESSION_SECRET`; see `.env.example`
+- Demo logins are written to `var/demo-accounts.txt` (gitignored)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- Specs from the user: `attached_assets/` (SRS = behavior, MVP = scope, Stitch export = visuals)
+- Schema: `lib/db/migrations/` (source of truth); Drizzle mapping in `lib/db/src/schema/`
+- API contract: `lib/api-spec/openapi.yaml`; server: `artifacts/api-server/src/{routes,controllers,services,middlewares}`
+- Site: `artifacts/nima/src/`
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- The pnpm workspace replaces the single npm client/server/shared layout in TECH_STACK.md; libraries are unchanged.
+- Never use `drizzle-kit push`: the supplied SQL has constraints managed by migrations.
+- Session cookie is SameSite=None + Partitioned (preview iframe), so every write needs the X-CSRF-Token header.
+- Deadlines are enforced lazily before dashboard reads; no timers.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+Phase 1 (done): public landing page, sign-in for donor/charity/admin, read-only dashboards, admin organization management.
+Later phases: publishing donations, reservations, pickup evidence upload, sponsorship management, partner profile.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
-
-## Gotchas
-
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- Competition build with limited time and credits: implement only the phase asked for, then stop.
+- Follow the Stitch design; do not redesign.

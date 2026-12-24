@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "نِعمة | Ni'ma"
+description = "Arabic RTL website connecting restaurants and wedding venues with verified charities to rescue surplus food, with role-based dashboards for donors, charities and admins."
+version = "1.0.0"
+id = "artifacts/nima"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18726
+
+[services.development]
+run = "pnpm --filter @workspace/nima run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/nima", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/nima/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18726"
+BASE_PATH = "/"

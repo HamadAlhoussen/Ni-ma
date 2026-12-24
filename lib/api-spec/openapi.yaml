@@ -10,6 +10,11 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: public
+  - name: auth
+  - name: dashboards
+  - name: notifications
+  - name: admin
 paths:
   /healthz:
     get:
@@ -22,15 +27,460 @@ paths:
           description: Healthy
           content:
             application/json:
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+  /public/landing:
+    get:
+      operationId: getLanding
+      tags: [public]
+      summary: Public impact totals, partners and sponsors
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Landing" }
+  /auth/session:
+    get:
+      operationId: getSession
+      tags: [auth]
+      summary: Current user (null when signed out) and CSRF token
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionInfo" }
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginInput" }
+      responses:
+        "200":
+          description: Signed in
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionInfo" }
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      responses:
+        "204": { description: Signed out }
+  /donor/dashboard:
+    get:
+      operationId: getDonorDashboard
+      tags: [dashboards]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DonorDashboard" }
+  /charity/dashboard:
+    get:
+      operationId: getCharityDashboard
+      tags: [dashboards]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CharityDashboard" }
+  /admin/dashboard:
+    get:
+      operationId: getAdminDashboard
+      tags: [dashboards]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminDashboard" }
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
               schema:
-                $ref: "#/components/schemas/HealthStatus"
+                type: array
+                items: { $ref: "#/components/schemas/Notification" }
+  /notifications/{id}/read:
+    post:
+      operationId: markNotificationRead
+      tags: [notifications]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: Marked as read }
+  /admin/organizations:
+    get:
+      operationId: listOrganizations
+      tags: [admin]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Organization" }
+    post:
+      operationId: createOrganization
+      tags: [admin]
+      summary: Create an organization with its single user account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrganizationInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Organization" }
+  /admin/organizations/{id}:
+    patch:
+      operationId: updateOrganization
+      tags: [admin]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrganizationUpdate" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Organization" }
+  /admin/organizations/{id}/verify:
+    post:
+      operationId: verifyOrganization
+      tags: [admin]
+      summary: Record field verification
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: Verified
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Organization" }
+  /admin/organizations/{id}/status:
+    post:
+      operationId: setOrganizationStatus
+      tags: [admin]
+      summary: Activate or block the organization's account
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccountStatusInput" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Organization" }
 components:
   schemas:
     HealthStatus:
       type: object
       properties:
-        status:
-          type: string
-      required:
-        - status
-
+        status: { type: string }
+      required: [status]
+    Role: { type: string, enum: [donor, charity, admin] }
+    OrgType: { type: string, enum: [donor, charity] }
+    DonorType: { type: string, enum: [wedding_hall, restaurant, caterer] }
+    UserStatus: { type: string, enum: [pending, active, rejected, blocked] }
+    FoodType: { type: string, enum: [packaged, dry, bakery, cooked] }
+    TransportType: { type: string, enum: [bicycle, car, van, refrigerated] }
+    BatchStatus: { type: string, enum: [available, reserved, collected, expired, fallback, cancelled] }
+    ClaimStatus: { type: string, enum: [reserved, collected, cancelled, expired] }
+    Landing:
+      type: object
+      required: [verifiedMeals, verifiedPickups, participatingCharities, partners, sponsors]
+      properties:
+        verifiedMeals: { type: integer }
+        verifiedPickups: { type: integer }
+        participatingCharities: { type: integer }
+        partners:
+          type: array
+          items: { $ref: "#/components/schemas/Partner" }
+        sponsors:
+          type: array
+          items: { $ref: "#/components/schemas/PublicSponsor" }
+    Partner:
+      type: object
+      required: [id, name, donorType, logoUrl, description, link, verifiedMeals]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        donorType: { $ref: "#/components/schemas/DonorType" }
+        logoUrl: { type: ["string", "null"] }
+        description: { type: ["string", "null"] }
+        link: { type: ["string", "null"] }
+        verifiedMeals: { type: integer }
+    PublicSponsor:
+      type: object
+      required: [id, name, logoUrl, websiteUrl]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        logoUrl: { type: ["string", "null"] }
+        websiteUrl: { type: ["string", "null"] }
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, maxLength: 255 }
+        password: { type: string, minLength: 1, maxLength: 72 }
+    SessionUser:
+      type: object
+      required: [id, fullName, email, role, organizationName, isVerified]
+      properties:
+        id: { type: integer }
+        fullName: { type: string }
+        email: { type: string }
+        role: { $ref: "#/components/schemas/Role" }
+        organizationName: { type: ["string", "null"] }
+        isVerified: { type: boolean }
+    SessionInfo:
+      type: object
+      required: [user, csrfToken]
+      properties:
+        user:
+          oneOf:
+            - { $ref: "#/components/schemas/SessionUser" }
+            - { type: "null" }
+        csrfToken: { type: string }
+    Batch:
+      type: object
+      required: [id, title, donorName, foodType, estimatedQuantity, pickupWindowStart, pickupWindowEnd, requiredTransport, status, isSafetyHold, locationAddress, imageUrl, publishedAt, receivedMeals, charityName, distanceKm]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        donorName: { type: string }
+        foodType: { $ref: "#/components/schemas/FoodType" }
+        estimatedQuantity: { type: integer }
+        pickupWindowStart: { type: string, format: date-time }
+        pickupWindowEnd: { type: string, format: date-time }
+        requiredTransport: { $ref: "#/components/schemas/TransportType" }
+        status: { $ref: "#/components/schemas/BatchStatus" }
+        isSafetyHold: { type: boolean }
+        locationAddress: { type: string }
+        imageUrl: { type: ["string", "null"], description: "Path relative to the app base URL, e.g. images/food-meals.jpg" }
+        publishedAt: { type: string, format: date-time }
+        receivedMeals: { type: ["integer", "null"], description: Verified meal count after pickup }
+        charityName: { type: ["string", "null"], description: Charity holding or having collected the batch }
+        distanceKm: { type: ["number", "null"], description: Only set on the charity dashboard }
+    DayMeals:
+      type: object
+      required: [date, meals]
+      properties:
+        date: { type: string, description: "YYYY-MM-DD (Asia/Damascus)" }
+        meals: { type: integer }
+    Vehicle:
+      type: object
+      required: [id, transportType, capacity, isActive, isAvailable, isBusy]
+      properties:
+        id: { type: integer }
+        transportType: { $ref: "#/components/schemas/TransportType" }
+        capacity: { type: integer }
+        isActive: { type: boolean }
+        isAvailable: { type: boolean }
+        isBusy: { type: boolean, description: Holds an active reservation }
+    Claim:
+      type: object
+      required: [id, batchId, batchTitle, donorName, status, reservedAt, expiresAt, receivedMeals]
+      properties:
+        id: { type: integer }
+        batchId: { type: integer }
+        batchTitle: { type: string }
+        donorName: { type: string }
+        status: { $ref: "#/components/schemas/ClaimStatus" }
+        reservedAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        receivedMeals: { type: ["integer", "null"] }
+    DonorDashboard:
+      type: object
+      required: [activeCount, collectedCount, verifiedMeals, weeklyMeals, batches]
+      properties:
+        activeCount: { type: integer }
+        collectedCount: { type: integer }
+        verifiedMeals: { type: integer }
+        weeklyMeals:
+          type: array
+          items: { $ref: "#/components/schemas/DayMeals" }
+        batches:
+          type: array
+          items: { $ref: "#/components/schemas/Batch" }
+    CharityDashboard:
+      type: object
+      required: [collectedCount, collectedMeals, eligibleBatches, vehicles, claims, weeklyMeals]
+      properties:
+        collectedCount: { type: integer }
+        collectedMeals: { type: integer }
+        eligibleBatches:
+          type: array
+          items: { $ref: "#/components/schemas/Batch" }
+        vehicles:
+          type: array
+          items: { $ref: "#/components/schemas/Vehicle" }
+        claims:
+          type: array
+          items: { $ref: "#/components/schemas/Claim" }
+        weeklyMeals:
+          type: array
+          items: { $ref: "#/components/schemas/DayMeals" }
+    Kpis:
+      type: object
+      required: [rescueRate, avgResponseMinutes, verifiedMeals, completionRate, cancelledBatches]
+      properties:
+        rescueRate: { type: ["number", "null"], description: "Percent 0-100; null = no data" }
+        avgResponseMinutes: { type: ["number", "null"] }
+        verifiedMeals: { type: integer }
+        completionRate: { type: ["number", "null"], description: "Percent 0-100; null = no data" }
+        cancelledBatches: { type: integer }
+    CurrencyTotal:
+      type: object
+      required: [currency, budget, accrued, remaining]
+      properties:
+        currency: { type: string }
+        budget: { type: string, description: Exact decimal string }
+        accrued: { type: string }
+        remaining: { type: string }
+    SponsorshipSummary:
+      type: object
+      required: [activeSponsors, fundedMeals, totals]
+      properties:
+        activeSponsors: { type: integer }
+        fundedMeals: { type: integer }
+        totals:
+          type: array
+          items: { $ref: "#/components/schemas/CurrencyTotal" }
+    StatusCount:
+      type: object
+      required: [status, count]
+      properties:
+        status: { $ref: "#/components/schemas/BatchStatus" }
+        count: { type: integer }
+    Activity:
+      type: object
+      required: [id, action, entityType, entityId, actorName, createdAt]
+      properties:
+        id: { type: integer }
+        action: { type: string }
+        entityType: { type: string }
+        entityId: { type: integer }
+        actorName: { type: ["string", "null"], description: null means automation }
+        createdAt: { type: string, format: date-time }
+    AdminDashboard:
+      type: object
+      required: [kpis, statusCounts, weeklyMeals, donorCount, charityCount, pendingVerification, safetyHolds, queue, activity, sponsorship]
+      properties:
+        kpis: { $ref: "#/components/schemas/Kpis" }
+        statusCounts:
+          type: array
+          items: { $ref: "#/components/schemas/StatusCount" }
+        weeklyMeals:
+          type: array
+          items: { $ref: "#/components/schemas/DayMeals" }
+        donorCount: { type: integer }
+        charityCount: { type: integer }
+        pendingVerification: { type: integer }
+        safetyHolds: { type: integer }
+        queue:
+          type: array
+          description: Open batches (available, reserved, fallback or on safety hold)
+          items: { $ref: "#/components/schemas/Batch" }
+        activity:
+          type: array
+          items: { $ref: "#/components/schemas/Activity" }
+        sponsorship: { $ref: "#/components/schemas/SponsorshipSummary" }
+    Notification:
+      type: object
+      required: [id, type, title, message, isRead, createdAt]
+      properties:
+        id: { type: integer }
+        type: { type: string, enum: [new_batch, batch_update, reminder, expired] }
+        title: { type: string }
+        message: { type: string }
+        isRead: { type: boolean }
+        createdAt: { type: string, format: date-time }
+    Organization:
+      type: object
+      required: [id, orgType, name, officialPhone, address, latitude, longitude, isVerified, verifiedAt, verifiedByName, description, socialLink, logoUrl, isFeatured, publicDisplayConsent, contactPerson, donorType, serviceAreas, userFullName, userEmail, userPhone, userStatus]
+      properties:
+        id: { type: integer }
+        orgType: { $ref: "#/components/schemas/OrgType" }
+        name: { type: string }
+        officialPhone: { type: string }
+        address: { type: string }
+        latitude: { type: number }
+        longitude: { type: number }
+        isVerified: { type: boolean }
+        verifiedAt: { type: ["string", "null"], format: date-time }
+        verifiedByName: { type: ["string", "null"] }
+        description: { type: ["string", "null"] }
+        socialLink: { type: ["string", "null"] }
+        logoUrl: { type: ["string", "null"] }
+        isFeatured: { type: boolean, description: Admin enabled public partner card (donors only) }
+        publicDisplayConsent: { type: boolean, description: Given by the donor; read-only for admins }
+        contactPerson: { type: string }
+        donorType: { type: ["string", "null"], description: wedding_hall, restaurant or caterer for donors }
+        serviceAreas: { type: ["string", "null"] }
+        userFullName: { type: string }
+        userEmail: { type: string }
+        userPhone: { type: string }
+        userStatus: { $ref: "#/components/schemas/UserStatus" }
+    OrganizationInput:
+      type: object
+      required: [orgType, name, officialPhone, address, latitude, longitude, contactPerson, userFullName, userEmail, userPhone, password]
+      properties:
+        orgType: { $ref: "#/components/schemas/OrgType" }
+        name: { type: string, minLength: 2, maxLength: 255 }
+        officialPhone: { type: string, pattern: "^\\+[1-9][0-9]{7,14}$" }
+        address: { type: string, minLength: 3, maxLength: 500 }
+        latitude: { type: number, minimum: -90, maximum: 90 }
+        longitude: { type: number, minimum: -180, maximum: 180 }
+        contactPerson: { type: string, minLength: 2, maxLength: 255 }
+        donorType: { $ref: "#/components/schemas/DonorType" }
+        serviceAreas: { type: string, maxLength: 255, description: Required for charities }
+        userFullName: { type: string, minLength: 2, maxLength: 255 }
+        userEmail: { type: string, format: email, maxLength: 255 }
+        userPhone: { type: string, pattern: "^\\+[1-9][0-9]{7,14}$" }
+        password: { type: string, minLength: 10, maxLength: 72, description: Initial password set by the admin }
+    OrganizationUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 2, maxLength: 255 }
+        officialPhone: { type: string, pattern: "^\\+[1-9][0-9]{7,14}$" }
+        address: { type: string, minLength: 3, maxLength: 500 }
+        latitude: { type: number, minimum: -90, maximum: 90 }
+        longitude: { type: number, minimum: -180, maximum: 180 }
+        contactPerson: { type: string, minLength: 2, maxLength: 255 }
+        donorType: { $ref: "#/components/schemas/DonorType" }
+        serviceAreas: { type: string, maxLength: 255 }
+        description: { type: string, maxLength: 500 }
+        socialLink: { type: string, maxLength: 500, description: "http(s) URL or empty string to clear" }
+        isFeatured: { type: boolean }
+    AccountStatusInput:
+      type: object
+      required: [status]
+      properties:
+        status: { $ref: "#/components/schemas/UserStatus" }
