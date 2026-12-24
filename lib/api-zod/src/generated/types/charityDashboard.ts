@@ -11,6 +11,7 @@ import type { DayMeals } from './dayMeals';
 import type { Vehicle } from './vehicle';
 
 export interface CharityDashboard {
+  serverTime: Date;
   collectedCount: number;
   collectedMeals: number;
   eligibleBatches: Batch[];

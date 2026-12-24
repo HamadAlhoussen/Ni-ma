@@ -71,6 +71,8 @@ export async function listBatches(where: SQL = sql`true`, limit = 50): Promise<B
     LIMIT ${limit}`);
   return result.map((b) => ({
     ...b,
+    // Uploaded images are served through an authorized route.
+    imageUrl: b.imageUrl?.startsWith("uploads/") ? `api/batches/${b.id}/image` : b.imageUrl,
     pickupWindowStart: new Date(b.pickupWindowStart),
     pickupWindowEnd: new Date(b.pickupWindowEnd),
     publishedAt: new Date(b.publishedAt),

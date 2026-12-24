@@ -1,10 +1,11 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   getGetDonorDashboardQueryKey,
   useGetDonorDashboard,
   type Batch,
 } from '@workspace/api-client-react';
-import { CircleCheck, Clock, TrendingUp, Utensils } from 'lucide-react';
+import { CircleCheck, Clock, Plus, TrendingUp, Utensils } from 'lucide-react';
 import { WeeklyMealsChart } from '@/components/charts';
 import {
   Countdown,
@@ -26,8 +27,14 @@ const COLUMNS: Column<Batch>[] = [
     label: 'الدفعة',
     render: (batch) => (
       <>
-        <span className="block font-semibold">{batch.title}</span>
-        <span className="text-xs text-muted-foreground">
+        <Link
+          to={`/donor/batches/${batch.id}`}
+          className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline"
+          data-testid={`link-batch-${batch.id}`}
+        >
+          {batch.title}
+        </Link>
+        <span className="block text-xs text-muted-foreground">
           {FOOD_TYPES[batch.foodType]}
         </span>
       </>
@@ -107,13 +114,23 @@ export default function DonorDashboard() {
 
   return (
     <>
-      <div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
         <h1 className="text-[28px] leading-[42px] wide:text-[32px]">
           أهلاً بعودتك، {user?.organizationName ?? user?.fullName}
         </h1>
         <p className="mt-1 text-muted-foreground">
           تابع تبرعاتك النشطة والوجبات التي وصلت إلى مستحقيها.
         </p>
+        </div>
+        <Link
+          to="/donor/new"
+          className="btn btn-primary w-full sm:w-auto"
+          data-testid="link-new-donation"
+        >
+          <Plus className="size-4" aria-hidden="true" />
+          نشر تبرع
+        </Link>
       </div>
       <QueryView query={dashboard}>
         {(data) => {
@@ -208,7 +225,7 @@ export default function DonorDashboard() {
                 ) : (
                   <EmptyState
                     title="لا تبرعات مسجّلة بعد"
-                    hint="ستظهر هنا دفعات منشأتك وحالة كل منها."
+                    hint="انشر أول تبرع ليظهر للجمعيات القريبة."
                   />
                 )}
               </section>

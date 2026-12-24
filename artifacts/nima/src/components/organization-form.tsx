@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react';
-import { useForm, type FieldError } from 'react-hook-form';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import {
   useCreateOrganization,
   useUpdateOrganization,
@@ -8,24 +8,16 @@ import {
 } from '@workspace/api-client-react';
 import { CircleAlert, Eye, EyeOff } from 'lucide-react';
 import { z } from 'zod';
+import {
+  coordinate,
+  Field,
+  PHONE,
+  PHONE_ERROR,
+  text,
+} from '@/components/form';
 import { errorMessage } from '@/lib/errors';
 import { DONOR_TYPES, ORG_TYPES } from '@/lib/labels';
 import { zodForm } from '@/lib/zod-form';
-
-const PHONE = /^\+[1-9][0-9]{7,14}$/;
-const PHONE_ERROR = 'اكتب الرقم بالصيغة الدولية، مثل +963 ثم الرقم دون فراغات';
-
-const text = (min: number, max: number, message: string) =>
-  z.string().trim().min(min, message).max(max, `الحد الأقصى ${max} حرفاً`);
-
-const coordinate = (limit: number) =>
-  z
-    .string()
-    .trim()
-    .refine(
-      (value) => value !== '' && Math.abs(Number(value)) <= limit,
-      `أدخل رقماً بين -${limit} و ${limit}`,
-    );
 
 const baseSchema = z.object({
   orgType: z.enum(['donor', 'charity']),
@@ -89,40 +81,6 @@ function defaults(org: Organization | null): FormValues {
     userPhone: '',
     password: '',
   };
-}
-
-function Field({
-  id,
-  label,
-  error,
-  hint,
-  wide,
-  children,
-}: {
-  id: string;
-  label: string;
-  error?: FieldError;
-  hint?: string;
-  wide?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <div className={`flex flex-col gap-1.5 ${wide ? 'sm:col-span-2' : ''}`}>
-      <label htmlFor={id} className="text-[13px] font-semibold">
-        {label}
-      </label>
-      {children}
-      {error ? (
-        <p id={`${id}-note`} className="text-[13px] text-danger-ink">
-          {error.message}
-        </p>
-      ) : hint ? (
-        <p id={`${id}-note`} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
-    </div>
-  );
 }
 
 export function OrganizationForm({

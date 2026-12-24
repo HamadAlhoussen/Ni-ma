@@ -196,6 +196,252 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Organization" }
+  /donor/form-defaults:
+    get:
+      operationId: getDonationDefaults
+      tags: [donations]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DonationDefaults" }
+  /donor/batch-images:
+    post:
+      operationId: uploadBatchImage
+      tags: [donations]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: "#/components/schemas/ImageUpload" }
+      responses:
+        "201":
+          description: Stored
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ImageRef" }
+  /donor/batches:
+    post:
+      operationId: createDonation
+      tags: [donations]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DonationInput" }
+      responses:
+        "201":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BatchDetail" }
+  /batches/{id}:
+    get:
+      operationId: getBatch
+      tags: [donations]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BatchDetail" }
+  /batches/{id}/cancel:
+    post:
+      operationId: cancelBatch
+      tags: [donations]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReasonInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BatchDetail" }
+  /charity/vehicles:
+    get:
+      operationId: listVehicles
+      tags: [donations]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Vehicle" } }
+    post:
+      operationId: createVehicle
+      tags: [donations]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VehicleInput" }
+      responses:
+        "201":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Vehicle" }
+  /charity/vehicles/{id}:
+    patch:
+      operationId: updateVehicle
+      tags: [donations]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VehicleUpdate" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Vehicle" }
+  /charity/batches/{id}/reserve:
+    post:
+      operationId: reserveBatch
+      tags: [donations]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReservationInput" }
+      responses:
+        "201":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BatchDetail" }
+  /charity/claims/{id}:
+    get:
+      operationId: getClaim
+      tags: [donations]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BatchDetail" }
+  /charity/claims/{id}/release:
+    post:
+      operationId: releaseClaim
+      tags: [donations]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReleaseInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BatchDetail" }
+  /admin/batches:
+    get:
+      operationId: listAllBatches
+      tags: [donations]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Batch" } }
+  /admin/batches/{id}/coordination:
+    get:
+      operationId: getCoordination
+      tags: [donations]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Coordination" }
+  /admin/batches/{id}/acceptance:
+    post:
+      operationId: recordAcceptance
+      tags: [donations]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AcceptanceInput" }
+      responses:
+        "201":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BatchDetail" }
+  /admin/batches/{id}/backup:
+    post:
+      operationId: startBackupOutreach
+      tags: [donations]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BackupInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BatchDetail" }
+  /admin/batches/{id}/clear-hold:
+    post:
+      operationId: clearSafetyHold
+      tags: [donations]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReasonInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BatchDetail" }
+  /admin/claims/{id}/release:
+    post:
+      operationId: adminReleaseClaim
+      tags: [donations]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReleaseInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BatchDetail" }
 components:
   schemas:
     HealthStatus:
@@ -318,8 +564,9 @@ components:
         receivedMeals: { type: ["integer", "null"] }
     DonorDashboard:
       type: object
-      required: [activeCount, collectedCount, verifiedMeals, weeklyMeals, batches]
+      required: [serverTime, activeCount, collectedCount, verifiedMeals, weeklyMeals, batches]
       properties:
+        serverTime: { type: string, format: date-time }
         activeCount: { type: integer }
         collectedCount: { type: integer }
         verifiedMeals: { type: integer }
@@ -331,8 +578,9 @@ components:
           items: { $ref: "#/components/schemas/Batch" }
     CharityDashboard:
       type: object
-      required: [collectedCount, collectedMeals, eligibleBatches, vehicles, claims, weeklyMeals]
+      required: [serverTime, collectedCount, collectedMeals, eligibleBatches, vehicles, claims, weeklyMeals]
       properties:
+        serverTime: { type: string, format: date-time }
         collectedCount: { type: integer }
         collectedMeals: { type: integer }
         eligibleBatches:
@@ -391,8 +639,9 @@ components:
         createdAt: { type: string, format: date-time }
     AdminDashboard:
       type: object
-      required: [kpis, statusCounts, weeklyMeals, donorCount, charityCount, pendingVerification, safetyHolds, queue, activity, sponsorship]
+      required: [serverTime, kpis, statusCounts, weeklyMeals, donorCount, charityCount, pendingVerification, safetyHolds, queue, activity, sponsorship]
       properties:
+        serverTime: { type: string, format: date-time }
         kpis: { $ref: "#/components/schemas/Kpis" }
         statusCounts:
           type: array
@@ -484,3 +733,188 @@ components:
       required: [status]
       properties:
         status: { $ref: "#/components/schemas/UserStatus" }
+    DonationDefaults:
+      type: object
+      required: [address, latitude, longitude, coordinatorPhone]
+      properties:
+        address: { type: string }
+        latitude: { type: number }
+        longitude: { type: number }
+        coordinatorPhone: { type: string }
+    ImageUpload:
+      type: object
+      required: [image]
+      properties:
+        image: { type: string, format: binary, description: JPEG, PNG or WebP up to 5 MB }
+    ImageRef:
+      type: object
+      required: [imageRef]
+      properties:
+        imageRef: { type: string }
+    DonationInput:
+      type: object
+      required: [title, foodType, estimatedQuantity, address, latitude, longitude, coordinatorPhone, pickupWindowStart, pickupWindowEnd, requiredTransport, checklist]
+      properties:
+        title: { type: string, minLength: 3, maxLength: 255 }
+        foodType: { $ref: "#/components/schemas/FoodType" }
+        description: { type: string, maxLength: 1000 }
+        estimatedQuantity: { type: integer, minimum: 1, maximum: 100000 }
+        imageRef: { type: string, maxLength: 120 }
+        address: { type: string, minLength: 3, maxLength: 500 }
+        latitude: { type: number, minimum: -90, maximum: 90 }
+        longitude: { type: number, minimum: -180, maximum: 180 }
+        coordinatorPhone: { type: string, pattern: "^\\+[1-9][0-9]{7,14}$" }
+        pickupWindowStart: { type: string, format: date-time }
+        pickupWindowEnd: { type: string, format: date-time }
+        requiredTransport: { $ref: "#/components/schemas/TransportType" }
+        checklist: { $ref: "#/components/schemas/ChecklistInput" }
+    ChecklistInput:
+      type: object
+      required: [packagingCondition, storageMethod, allergensUnknown, isPreviouslyServed, isUnopened, properStorage, withinSafeTime]
+      properties:
+        packagingCondition: { type: string, minLength: 2, maxLength: 255 }
+        storageMethod: { type: string, minLength: 2, maxLength: 255 }
+        prepTime: { type: string, format: date-time, description: Required for cooked food }
+        allergens: { type: string, maxLength: 500, description: Required unless allergensUnknown }
+        allergensUnknown: { type: boolean }
+        isPreviouslyServed: { type: boolean, description: Must be false }
+        isUnopened: { type: boolean, description: Must be true (packaging sealed) }
+        properStorage: { type: boolean, description: Must be true }
+        withinSafeTime: { type: boolean, description: Must be true }
+    Checklist:
+      type: object
+      required: [packagingCondition, storageMethod, prepTime, allergens, allergensUnknown, confirmedAt]
+      properties:
+        packagingCondition: { type: string }
+        storageMethod: { type: string }
+        prepTime: { type: ["string", "null"], format: date-time }
+        allergens: { type: ["string", "null"] }
+        allergensUnknown: { type: boolean }
+        confirmedAt: { type: string, format: date-time }
+    AcceptanceSource: { type: string, enum: [charity_app, admin_phone, admin_whatsapp] }
+    ClaimInfo:
+      type: object
+      required: [id, status, source, reservedAt, expiresAt, releaseReason, charityId, charityName, charityPhone, charityContact, vehicleType, vehicleCapacity]
+      properties:
+        id: { type: integer }
+        status: { $ref: "#/components/schemas/ClaimStatus" }
+        source: { $ref: "#/components/schemas/AcceptanceSource" }
+        reservedAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        releaseReason: { type: ["string", "null"] }
+        charityId: { type: integer }
+        charityName: { type: string }
+        charityPhone: { type: string }
+        charityContact: { type: string }
+        vehicleType: { $ref: "#/components/schemas/TransportType" }
+        vehicleCapacity: { type: integer }
+    BatchDetail:
+      type: object
+      required: [batch, description, latitude, longitude, mapUrl, coordinatorPhone, safetyHoldReason, cancelReason, checklist, claim, events, eligibleVehicles, canCancel, canReserve, reserveBlockedReason, serverTime]
+      properties:
+        batch: { $ref: "#/components/schemas/Batch" }
+        description: { type: ["string", "null"] }
+        latitude: { type: number }
+        longitude: { type: number }
+        mapUrl: { type: string }
+        coordinatorPhone: { type: ["string", "null"], description: null when the viewer is not authorized }
+        safetyHoldReason: { type: ["string", "null"] }
+        cancelReason: { type: ["string", "null"] }
+        checklist: { $ref: "#/components/schemas/Checklist" }
+        claim:
+          oneOf:
+            - { $ref: "#/components/schemas/ClaimInfo" }
+            - { type: "null" }
+        events:
+          type: array
+          description: State timeline
+          items: { $ref: "#/components/schemas/Activity" }
+        eligibleVehicles:
+          type: array
+          description: Charity viewer only
+          items: { $ref: "#/components/schemas/Vehicle" }
+        canCancel: { type: boolean }
+        canReserve: { type: boolean }
+        reserveBlockedReason: { type: ["string", "null"], description: Arabic explanation for a charity that cannot reserve }
+        serverTime: { type: string, format: date-time }
+    ReasonInput:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 3, maxLength: 500 }
+    ReleaseInput:
+      type: object
+      required: [reason, isSafetyRejection]
+      properties:
+        reason: { type: string, minLength: 3, maxLength: 500 }
+        isSafetyRejection: { type: boolean }
+    VehicleInput:
+      type: object
+      required: [transportType, capacity]
+      properties:
+        transportType: { $ref: "#/components/schemas/TransportType" }
+        capacity: { type: integer, minimum: 1, maximum: 100000 }
+    VehicleUpdate:
+      type: object
+      properties:
+        transportType: { $ref: "#/components/schemas/TransportType" }
+        capacity: { type: integer, minimum: 1, maximum: 100000 }
+        isActive: { type: boolean }
+        isAvailable: { type: boolean }
+    ReservationInput:
+      type: object
+      required: [vehicleId, teamConfirmed]
+      properties:
+        vehicleId: { type: integer }
+        teamConfirmed: { type: boolean, description: Must be true }
+    AcceptanceInput:
+      type: object
+      required: [charityId, vehicleId, source, teamConfirmed]
+      properties:
+        charityId: { type: integer }
+        vehicleId: { type: integer }
+        source: { type: string, enum: [admin_phone, admin_whatsapp] }
+        teamConfirmed: { type: boolean }
+    BackupInput:
+      type: object
+      required: [charityId]
+      properties:
+        charityId: { type: integer }
+    WhatsappMessage:
+      type: object
+      required: [text, url]
+      properties:
+        text: { type: string }
+        url: { type: string }
+    Candidate:
+      type: object
+      required: [charityId, name, officialPhone, contactPerson, distanceKm, vehicles, inCurrentWave, request]
+      properties:
+        charityId: { type: integer }
+        name: { type: string }
+        officialPhone: { type: string }
+        contactPerson: { type: string }
+        distanceKm: { type: number }
+        vehicles:
+          type: array
+          items: { $ref: "#/components/schemas/Vehicle" }
+        inCurrentWave: { type: boolean }
+        request: { $ref: "#/components/schemas/WhatsappMessage" }
+    Coordination:
+      type: object
+      required: [candidates, assignment, outreachStage, outreachStartedAt, canStartBackup, backupCharityId, serverTime]
+      properties:
+        candidates:
+          type: array
+          description: Eligible charities, nearest first
+          items: { $ref: "#/components/schemas/Candidate" }
+        assignment:
+          description: Confirmed assignment message, only while reserved
+          oneOf:
+            - { $ref: "#/components/schemas/WhatsappMessage" }
+            - { type: "null" }
+        outreachStage: { type: string, enum: [not_started, nearest_two, all_eligible, backup, stopped] }
+        outreachStartedAt: { type: string, format: date-time }
+        canStartBackup: { type: boolean }
+        backupCharityId: { type: ["integer", "null"] }
+        serverTime: { type: string, format: date-time }

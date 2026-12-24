@@ -1,7 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router-dom';
+import { serverNow } from '@/lib/server-time';
 
-export const REFRESH_MS = 15_000;
+export const REFRESH_MS = 5_000;
 
 export function usePageTitle(title: string) {
   useEffect(() => {
@@ -23,10 +24,11 @@ export function useIsCompact(): boolean {
   );
 }
 
+/** Current server time, re-read on every tick. */
 export function useNow(intervalMs: number): number {
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(serverNow);
   useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), intervalMs);
+    const id = window.setInterval(() => setNow(serverNow()), intervalMs);
     return () => window.clearInterval(id);
   }, [intervalMs]);
   return now;

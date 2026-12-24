@@ -1,5 +1,7 @@
 import { sql } from "drizzle-orm";
 import { APP_TIMEZONE } from "../lib/env";
+import { listActiveCharities, listVehiclesOf } from "./charities";
+import { distanceKm, eligibleVehicles, servesAddress } from "./matching";
 import { listBatches, rows, verifiedPickups, weeklyMeals } from "./queries";
 
 export async function donorDashboard(orgId: number) {
@@ -10,35 +12,24 @@ export async function donorDashboard(orgId: number) {
       COUNT(*)::int AS "collectedCount", COALESCE(SUM(v.meals), 0)::int AS "verifiedMeals"
     FROM ${verifiedPickups} WHERE v.donor_id = ${orgId}`);
   return {
+    serverTime: new Date(),
     ...totals!,
     weeklyMeals: await weeklyMeals(sql`v.donor_id = ${orgId}`),
     batches: await listBatches(sql`b.donor_id = ${orgId}`),
   };
 }
 
-function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const rad = Math.PI / 180;
-  const a =
-    Math.sin(((lat2 - lat1) * rad) / 2) ** 2 +
-    Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(((lon2 - lon1) * rad) / 2) ** 2;
-  return Math.round(12742 * Math.asin(Math.sqrt(a)) * 10) / 10;
-}
-
 export async function charityDashboard(orgId: number) {
-  const [org] = await rows<{ latitude: number; longitude: number }>(sql`
-    SELECT latitude::float8, longitude::float8 FROM organizations WHERE id = ${orgId}`);
-  // FR-09: open, unheld, in time, with a free vehicle of the exact type and enough capacity.
-  const eligible = await listBatches(sql`
-    b.status = 'available' AND NOT b.is_safety_hold AND b.pickup_window_end > now()
-    AND EXISTS (SELECT 1 FROM vehicles ve WHERE ve.organization_id = ${orgId}
-      AND ve.is_active AND ve.is_available AND ve.transport_type = b.required_transport
-      AND ve.capacity >= b.estimated_quantity
-      AND NOT EXISTS (SELECT 1 FROM claims x WHERE x.vehicle_id = ve.id AND x.status = 'reserved'))`);
-  const vehicles = await rows(sql`
-    SELECT ve.id::int, ve.transport_type AS "transportType", ve.capacity, ve.is_active AS "isActive",
-      ve.is_available AS "isAvailable",
-      EXISTS (SELECT 1 FROM claims x WHERE x.vehicle_id = ve.id AND x.status = 'reserved') AS "isBusy"
-    FROM vehicles ve WHERE ve.organization_id = ${orgId} ORDER BY ve.id`);
+  const [charity] = await listActiveCharities(orgId);
+  const vehicles = await listVehiclesOf(orgId);
+  // FR-09: open, unheld, in time, in the service area, with a free matching vehicle.
+  const open = await listBatches(
+    sql`b.status = 'available' AND NOT b.is_safety_hold AND b.pickup_window_end > now()`,
+    500,
+  );
+  const eligible = open.filter(
+    (b) => servesAddress(charity!.serviceAreas, b.locationAddress) && eligibleVehicles(vehicles, b).length > 0,
+  );
   const claims = await rows<{ reservedAt: string; expiresAt: string }>(sql`
     SELECT c.id::int, c.batch_id::int AS "batchId", b.title AS "batchTitle", o.name AS "donorName",
       c.status, c.reserved_at AS "reservedAt", c.expires_at AS "expiresAt", v.meals AS "receivedMeals"
@@ -52,9 +43,10 @@ export async function charityDashboard(orgId: number) {
     SELECT COUNT(*)::int AS "collectedCount", COALESCE(SUM(v.meals), 0)::int AS "collectedMeals"
     FROM ${verifiedPickups} WHERE v.charity_id = ${orgId}`);
   return {
+    serverTime: new Date(),
     ...totals!,
     eligibleBatches: eligible
-      .map((b) => ({ ...b, distanceKm: distanceKm(org!.latitude, org!.longitude, b.latitude, b.longitude) }))
+      .map((b) => ({ ...b, distanceKm: distanceKm(charity!.latitude, charity!.longitude, b.latitude, b.longitude) }))
       .sort((a, b) => a.distanceKm - b.distanceKm),
     vehicles,
     claims: claims.map((c) => ({ ...c, reservedAt: new Date(c.reservedAt), expiresAt: new Date(c.expiresAt) })),
@@ -106,6 +98,7 @@ export async function adminDashboard() {
     GROUP BY a.currency ORDER BY a.currency`);
 
   return {
+    serverTime: new Date(),
     kpis: kpis!,
     statusCounts,
     weeklyMeals: await weeklyMeals(),

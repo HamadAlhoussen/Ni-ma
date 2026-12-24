@@ -25,18 +25,33 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AcceptanceInput,
   AccountStatusInput,
   AdminDashboard,
+  BackupInput,
+  Batch,
+  BatchDetail,
   CharityDashboard,
+  Coordination,
+  DonationDefaults,
+  DonationInput,
   DonorDashboard,
   HealthStatus,
+  ImageRef,
+  ImageUpload,
   Landing,
   LoginInput,
   Notification,
   Organization,
   OrganizationInput,
   OrganizationUpdate,
-  SessionInfo
+  ReasonInput,
+  ReleaseInput,
+  ReservationInput,
+  SessionInfo,
+  Vehicle,
+  VehicleInput,
+  VehicleUpdate
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -1360,5 +1375,1327 @@ export const useSetOrganizationStatus = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getSetOrganizationStatusMutationOptions(options), queryClient);
+    }
+
+export const getGetDonationDefaultsUrl = () => {
+
+
+
+
+  return `/api/donor/form-defaults`
+}
+
+export const getDonationDefaults = async ( options?: Parameters<typeof customFetch>[1]): Promise<DonationDefaults> => {
+
+  return customFetch<DonationDefaults>(getGetDonationDefaultsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetDonationDefaultsQueryKey = () => {
+    return [
+    `/api/donor/form-defaults`
+    ] as const;
+    }
+
+
+export const getGetDonationDefaultsQueryOptions = <TData = Awaited<ReturnType<typeof getDonationDefaults>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDonationDefaults>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDonationDefaultsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDonationDefaults>>> = ({ signal }) => getDonationDefaults({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDonationDefaults>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetDonationDefaultsQueryResult = NonNullable<Awaited<ReturnType<typeof getDonationDefaults>>>
+export type GetDonationDefaultsQueryError = ErrorType<unknown>
+
+
+export function useGetDonationDefaults<TData = Awaited<ReturnType<typeof getDonationDefaults>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDonationDefaults>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDonationDefaults>>,
+          TError,
+          Awaited<ReturnType<typeof getDonationDefaults>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetDonationDefaults<TData = Awaited<ReturnType<typeof getDonationDefaults>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDonationDefaults>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDonationDefaults>>,
+          TError,
+          Awaited<ReturnType<typeof getDonationDefaults>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetDonationDefaults<TData = Awaited<ReturnType<typeof getDonationDefaults>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDonationDefaults>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetDonationDefaults<TData = Awaited<ReturnType<typeof getDonationDefaults>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDonationDefaults>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetDonationDefaultsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUploadBatchImageUrl = () => {
+
+
+
+
+  return `/api/donor/batch-images`
+}
+
+export const uploadBatchImage = async (imageUpload: ImageUpload, options?: Parameters<typeof customFetch>[1]): Promise<ImageRef> => {
+    const formData = new FormData();
+formData.append(`image`, imageUpload.image);
+
+  return customFetch<ImageRef>(getUploadBatchImageUrl(),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+
+export const getUploadBatchImageMutationKey = () => ['uploadBatchImage'] as const;
+
+export const getUploadBatchImageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadBatchImage>>, TError,UploadBatchImageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof uploadBatchImage>>, TError,UploadBatchImageMutationVariables, TContext> => {
+
+const mutationKey = getUploadBatchImageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof uploadBatchImage>>, UploadBatchImageMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  uploadBatchImage(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UploadBatchImageMutationResult = NonNullable<Awaited<ReturnType<typeof uploadBatchImage>>>
+    export type UploadBatchImageMutationBody = BodyType<ImageUpload>
+    export type UploadBatchImageMutationError = ErrorType<unknown>
+    export type UploadBatchImageMutationVariables = {data: BodyType<ImageUpload>}
+
+    export const useUploadBatchImage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadBatchImage>>, TError,UploadBatchImageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof uploadBatchImage>>,
+        TError,
+        UploadBatchImageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUploadBatchImageMutationOptions(options), queryClient);
+    }
+
+export const getCreateDonationUrl = () => {
+
+
+
+
+  return `/api/donor/batches`
+}
+
+export const createDonation = async (donationInput: DonationInput, options?: Parameters<typeof customFetch>[1]): Promise<BatchDetail> => {
+
+  return customFetch<BatchDetail>(getCreateDonationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(donationInput)
+  }
+);}
+
+
+
+
+
+export const getCreateDonationMutationKey = () => ['createDonation'] as const;
+
+export const getCreateDonationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createDonation>>, TError,CreateDonationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createDonation>>, TError,CreateDonationMutationVariables, TContext> => {
+
+const mutationKey = getCreateDonationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createDonation>>, CreateDonationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createDonation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateDonationMutationResult = NonNullable<Awaited<ReturnType<typeof createDonation>>>
+    export type CreateDonationMutationBody = BodyType<DonationInput>
+    export type CreateDonationMutationError = ErrorType<unknown>
+    export type CreateDonationMutationVariables = {data: BodyType<DonationInput>}
+
+    export const useCreateDonation = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createDonation>>, TError,CreateDonationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createDonation>>,
+        TError,
+        CreateDonationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateDonationMutationOptions(options), queryClient);
+    }
+
+export const getGetBatchUrl = (id: number,) => {
+
+
+
+
+  return `/api/batches/${id}`
+}
+
+export const getBatch = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<BatchDetail> => {
+
+  return customFetch<BatchDetail>(getGetBatchUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetBatchQueryKey = (id: number,) => {
+    return [
+    `/api/batches/${id}`
+    ] as const;
+    }
+
+
+export const getGetBatchQueryOptions = <TData = Awaited<ReturnType<typeof getBatch>>, TError = ErrorType<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBatch>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBatchQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBatch>>> = ({ signal }) => getBatch(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBatch>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetBatchQueryResult = NonNullable<Awaited<ReturnType<typeof getBatch>>>
+export type GetBatchQueryError = ErrorType<unknown>
+
+
+export function useGetBatch<TData = Awaited<ReturnType<typeof getBatch>>, TError = ErrorType<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBatch>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBatch>>,
+          TError,
+          Awaited<ReturnType<typeof getBatch>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBatch<TData = Awaited<ReturnType<typeof getBatch>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBatch>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBatch>>,
+          TError,
+          Awaited<ReturnType<typeof getBatch>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBatch<TData = Awaited<ReturnType<typeof getBatch>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBatch>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBatch<TData = Awaited<ReturnType<typeof getBatch>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBatch>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetBatchQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCancelBatchUrl = (id: number,) => {
+
+
+
+
+  return `/api/batches/${id}/cancel`
+}
+
+export const cancelBatch = async (id: number,
+    reasonInput: ReasonInput, options?: Parameters<typeof customFetch>[1]): Promise<BatchDetail> => {
+
+  return customFetch<BatchDetail>(getCancelBatchUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(reasonInput)
+  }
+);}
+
+
+
+
+
+export const getCancelBatchMutationKey = () => ['cancelBatch'] as const;
+
+export const getCancelBatchMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelBatch>>, TError,CancelBatchMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof cancelBatch>>, TError,CancelBatchMutationVariables, TContext> => {
+
+const mutationKey = getCancelBatchMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelBatch>>, CancelBatchMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  cancelBatch(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CancelBatchMutationResult = NonNullable<Awaited<ReturnType<typeof cancelBatch>>>
+    export type CancelBatchMutationBody = BodyType<ReasonInput>
+    export type CancelBatchMutationError = ErrorType<unknown>
+    export type CancelBatchMutationVariables = {id: number;data: BodyType<ReasonInput>}
+
+    export const useCancelBatch = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelBatch>>, TError,CancelBatchMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cancelBatch>>,
+        TError,
+        CancelBatchMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCancelBatchMutationOptions(options), queryClient);
+    }
+
+export const getListVehiclesUrl = () => {
+
+
+
+
+  return `/api/charity/vehicles`
+}
+
+export const listVehicles = async ( options?: Parameters<typeof customFetch>[1]): Promise<Vehicle[]> => {
+
+  return customFetch<Vehicle[]>(getListVehiclesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListVehiclesQueryKey = () => {
+    return [
+    `/api/charity/vehicles`
+    ] as const;
+    }
+
+
+export const getListVehiclesQueryOptions = <TData = Awaited<ReturnType<typeof listVehicles>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listVehicles>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListVehiclesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listVehicles>>> = ({ signal }) => listVehicles({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listVehicles>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListVehiclesQueryResult = NonNullable<Awaited<ReturnType<typeof listVehicles>>>
+export type ListVehiclesQueryError = ErrorType<unknown>
+
+
+export function useListVehicles<TData = Awaited<ReturnType<typeof listVehicles>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listVehicles>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listVehicles>>,
+          TError,
+          Awaited<ReturnType<typeof listVehicles>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListVehicles<TData = Awaited<ReturnType<typeof listVehicles>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listVehicles>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listVehicles>>,
+          TError,
+          Awaited<ReturnType<typeof listVehicles>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListVehicles<TData = Awaited<ReturnType<typeof listVehicles>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listVehicles>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListVehicles<TData = Awaited<ReturnType<typeof listVehicles>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listVehicles>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListVehiclesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateVehicleUrl = () => {
+
+
+
+
+  return `/api/charity/vehicles`
+}
+
+export const createVehicle = async (vehicleInput: VehicleInput, options?: Parameters<typeof customFetch>[1]): Promise<Vehicle> => {
+
+  return customFetch<Vehicle>(getCreateVehicleUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(vehicleInput)
+  }
+);}
+
+
+
+
+
+export const getCreateVehicleMutationKey = () => ['createVehicle'] as const;
+
+export const getCreateVehicleMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createVehicle>>, TError,CreateVehicleMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createVehicle>>, TError,CreateVehicleMutationVariables, TContext> => {
+
+const mutationKey = getCreateVehicleMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createVehicle>>, CreateVehicleMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createVehicle(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateVehicleMutationResult = NonNullable<Awaited<ReturnType<typeof createVehicle>>>
+    export type CreateVehicleMutationBody = BodyType<VehicleInput>
+    export type CreateVehicleMutationError = ErrorType<unknown>
+    export type CreateVehicleMutationVariables = {data: BodyType<VehicleInput>}
+
+    export const useCreateVehicle = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createVehicle>>, TError,CreateVehicleMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createVehicle>>,
+        TError,
+        CreateVehicleMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateVehicleMutationOptions(options), queryClient);
+    }
+
+export const getUpdateVehicleUrl = (id: number,) => {
+
+
+
+
+  return `/api/charity/vehicles/${id}`
+}
+
+export const updateVehicle = async (id: number,
+    vehicleUpdate: VehicleUpdate, options?: Parameters<typeof customFetch>[1]): Promise<Vehicle> => {
+
+  return customFetch<Vehicle>(getUpdateVehicleUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(vehicleUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateVehicleMutationKey = () => ['updateVehicle'] as const;
+
+export const getUpdateVehicleMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateVehicle>>, TError,UpdateVehicleMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateVehicle>>, TError,UpdateVehicleMutationVariables, TContext> => {
+
+const mutationKey = getUpdateVehicleMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateVehicle>>, UpdateVehicleMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateVehicle(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateVehicleMutationResult = NonNullable<Awaited<ReturnType<typeof updateVehicle>>>
+    export type UpdateVehicleMutationBody = BodyType<VehicleUpdate>
+    export type UpdateVehicleMutationError = ErrorType<unknown>
+    export type UpdateVehicleMutationVariables = {id: number;data: BodyType<VehicleUpdate>}
+
+    export const useUpdateVehicle = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateVehicle>>, TError,UpdateVehicleMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateVehicle>>,
+        TError,
+        UpdateVehicleMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateVehicleMutationOptions(options), queryClient);
+    }
+
+export const getReserveBatchUrl = (id: number,) => {
+
+
+
+
+  return `/api/charity/batches/${id}/reserve`
+}
+
+export const reserveBatch = async (id: number,
+    reservationInput: ReservationInput, options?: Parameters<typeof customFetch>[1]): Promise<BatchDetail> => {
+
+  return customFetch<BatchDetail>(getReserveBatchUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(reservationInput)
+  }
+);}
+
+
+
+
+
+export const getReserveBatchMutationKey = () => ['reserveBatch'] as const;
+
+export const getReserveBatchMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reserveBatch>>, TError,ReserveBatchMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reserveBatch>>, TError,ReserveBatchMutationVariables, TContext> => {
+
+const mutationKey = getReserveBatchMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reserveBatch>>, ReserveBatchMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  reserveBatch(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReserveBatchMutationResult = NonNullable<Awaited<ReturnType<typeof reserveBatch>>>
+    export type ReserveBatchMutationBody = BodyType<ReservationInput>
+    export type ReserveBatchMutationError = ErrorType<unknown>
+    export type ReserveBatchMutationVariables = {id: number;data: BodyType<ReservationInput>}
+
+    export const useReserveBatch = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reserveBatch>>, TError,ReserveBatchMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reserveBatch>>,
+        TError,
+        ReserveBatchMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReserveBatchMutationOptions(options), queryClient);
+    }
+
+export const getGetClaimUrl = (id: number,) => {
+
+
+
+
+  return `/api/charity/claims/${id}`
+}
+
+export const getClaim = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<BatchDetail> => {
+
+  return customFetch<BatchDetail>(getGetClaimUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetClaimQueryKey = (id: number,) => {
+    return [
+    `/api/charity/claims/${id}`
+    ] as const;
+    }
+
+
+export const getGetClaimQueryOptions = <TData = Awaited<ReturnType<typeof getClaim>>, TError = ErrorType<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getClaim>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetClaimQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getClaim>>> = ({ signal }) => getClaim(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getClaim>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetClaimQueryResult = NonNullable<Awaited<ReturnType<typeof getClaim>>>
+export type GetClaimQueryError = ErrorType<unknown>
+
+
+export function useGetClaim<TData = Awaited<ReturnType<typeof getClaim>>, TError = ErrorType<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getClaim>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getClaim>>,
+          TError,
+          Awaited<ReturnType<typeof getClaim>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetClaim<TData = Awaited<ReturnType<typeof getClaim>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getClaim>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getClaim>>,
+          TError,
+          Awaited<ReturnType<typeof getClaim>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetClaim<TData = Awaited<ReturnType<typeof getClaim>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getClaim>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetClaim<TData = Awaited<ReturnType<typeof getClaim>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getClaim>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetClaimQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReleaseClaimUrl = (id: number,) => {
+
+
+
+
+  return `/api/charity/claims/${id}/release`
+}
+
+export const releaseClaim = async (id: number,
+    releaseInput: ReleaseInput, options?: Parameters<typeof customFetch>[1]): Promise<BatchDetail> => {
+
+  return customFetch<BatchDetail>(getReleaseClaimUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(releaseInput)
+  }
+);}
+
+
+
+
+
+export const getReleaseClaimMutationKey = () => ['releaseClaim'] as const;
+
+export const getReleaseClaimMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof releaseClaim>>, TError,ReleaseClaimMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof releaseClaim>>, TError,ReleaseClaimMutationVariables, TContext> => {
+
+const mutationKey = getReleaseClaimMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof releaseClaim>>, ReleaseClaimMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  releaseClaim(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReleaseClaimMutationResult = NonNullable<Awaited<ReturnType<typeof releaseClaim>>>
+    export type ReleaseClaimMutationBody = BodyType<ReleaseInput>
+    export type ReleaseClaimMutationError = ErrorType<unknown>
+    export type ReleaseClaimMutationVariables = {id: number;data: BodyType<ReleaseInput>}
+
+    export const useReleaseClaim = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof releaseClaim>>, TError,ReleaseClaimMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof releaseClaim>>,
+        TError,
+        ReleaseClaimMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReleaseClaimMutationOptions(options), queryClient);
+    }
+
+export const getListAllBatchesUrl = () => {
+
+
+
+
+  return `/api/admin/batches`
+}
+
+export const listAllBatches = async ( options?: Parameters<typeof customFetch>[1]): Promise<Batch[]> => {
+
+  return customFetch<Batch[]>(getListAllBatchesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAllBatchesQueryKey = () => {
+    return [
+    `/api/admin/batches`
+    ] as const;
+    }
+
+
+export const getListAllBatchesQueryOptions = <TData = Awaited<ReturnType<typeof listAllBatches>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAllBatches>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAllBatchesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAllBatches>>> = ({ signal }) => listAllBatches({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAllBatches>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListAllBatchesQueryResult = NonNullable<Awaited<ReturnType<typeof listAllBatches>>>
+export type ListAllBatchesQueryError = ErrorType<unknown>
+
+
+export function useListAllBatches<TData = Awaited<ReturnType<typeof listAllBatches>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAllBatches>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAllBatches>>,
+          TError,
+          Awaited<ReturnType<typeof listAllBatches>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListAllBatches<TData = Awaited<ReturnType<typeof listAllBatches>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAllBatches>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAllBatches>>,
+          TError,
+          Awaited<ReturnType<typeof listAllBatches>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListAllBatches<TData = Awaited<ReturnType<typeof listAllBatches>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAllBatches>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListAllBatches<TData = Awaited<ReturnType<typeof listAllBatches>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAllBatches>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListAllBatchesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetCoordinationUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/batches/${id}/coordination`
+}
+
+export const getCoordination = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<Coordination> => {
+
+  return customFetch<Coordination>(getGetCoordinationUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCoordinationQueryKey = (id: number,) => {
+    return [
+    `/api/admin/batches/${id}/coordination`
+    ] as const;
+    }
+
+
+export const getGetCoordinationQueryOptions = <TData = Awaited<ReturnType<typeof getCoordination>>, TError = ErrorType<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoordination>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCoordinationQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCoordination>>> = ({ signal }) => getCoordination(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoordination>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCoordinationQueryResult = NonNullable<Awaited<ReturnType<typeof getCoordination>>>
+export type GetCoordinationQueryError = ErrorType<unknown>
+
+
+export function useGetCoordination<TData = Awaited<ReturnType<typeof getCoordination>>, TError = ErrorType<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoordination>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCoordination>>,
+          TError,
+          Awaited<ReturnType<typeof getCoordination>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCoordination<TData = Awaited<ReturnType<typeof getCoordination>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoordination>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCoordination>>,
+          TError,
+          Awaited<ReturnType<typeof getCoordination>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCoordination<TData = Awaited<ReturnType<typeof getCoordination>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoordination>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCoordination<TData = Awaited<ReturnType<typeof getCoordination>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoordination>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCoordinationQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRecordAcceptanceUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/batches/${id}/acceptance`
+}
+
+export const recordAcceptance = async (id: number,
+    acceptanceInput: AcceptanceInput, options?: Parameters<typeof customFetch>[1]): Promise<BatchDetail> => {
+
+  return customFetch<BatchDetail>(getRecordAcceptanceUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(acceptanceInput)
+  }
+);}
+
+
+
+
+
+export const getRecordAcceptanceMutationKey = () => ['recordAcceptance'] as const;
+
+export const getRecordAcceptanceMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordAcceptance>>, TError,RecordAcceptanceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof recordAcceptance>>, TError,RecordAcceptanceMutationVariables, TContext> => {
+
+const mutationKey = getRecordAcceptanceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordAcceptance>>, RecordAcceptanceMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  recordAcceptance(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordAcceptanceMutationResult = NonNullable<Awaited<ReturnType<typeof recordAcceptance>>>
+    export type RecordAcceptanceMutationBody = BodyType<AcceptanceInput>
+    export type RecordAcceptanceMutationError = ErrorType<unknown>
+    export type RecordAcceptanceMutationVariables = {id: number;data: BodyType<AcceptanceInput>}
+
+    export const useRecordAcceptance = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordAcceptance>>, TError,RecordAcceptanceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof recordAcceptance>>,
+        TError,
+        RecordAcceptanceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordAcceptanceMutationOptions(options), queryClient);
+    }
+
+export const getStartBackupOutreachUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/batches/${id}/backup`
+}
+
+export const startBackupOutreach = async (id: number,
+    backupInput: BackupInput, options?: Parameters<typeof customFetch>[1]): Promise<BatchDetail> => {
+
+  return customFetch<BatchDetail>(getStartBackupOutreachUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(backupInput)
+  }
+);}
+
+
+
+
+
+export const getStartBackupOutreachMutationKey = () => ['startBackupOutreach'] as const;
+
+export const getStartBackupOutreachMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startBackupOutreach>>, TError,StartBackupOutreachMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startBackupOutreach>>, TError,StartBackupOutreachMutationVariables, TContext> => {
+
+const mutationKey = getStartBackupOutreachMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startBackupOutreach>>, StartBackupOutreachMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  startBackupOutreach(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartBackupOutreachMutationResult = NonNullable<Awaited<ReturnType<typeof startBackupOutreach>>>
+    export type StartBackupOutreachMutationBody = BodyType<BackupInput>
+    export type StartBackupOutreachMutationError = ErrorType<unknown>
+    export type StartBackupOutreachMutationVariables = {id: number;data: BodyType<BackupInput>}
+
+    export const useStartBackupOutreach = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startBackupOutreach>>, TError,StartBackupOutreachMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof startBackupOutreach>>,
+        TError,
+        StartBackupOutreachMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStartBackupOutreachMutationOptions(options), queryClient);
+    }
+
+export const getClearSafetyHoldUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/batches/${id}/clear-hold`
+}
+
+export const clearSafetyHold = async (id: number,
+    reasonInput: ReasonInput, options?: Parameters<typeof customFetch>[1]): Promise<BatchDetail> => {
+
+  return customFetch<BatchDetail>(getClearSafetyHoldUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(reasonInput)
+  }
+);}
+
+
+
+
+
+export const getClearSafetyHoldMutationKey = () => ['clearSafetyHold'] as const;
+
+export const getClearSafetyHoldMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearSafetyHold>>, TError,ClearSafetyHoldMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof clearSafetyHold>>, TError,ClearSafetyHoldMutationVariables, TContext> => {
+
+const mutationKey = getClearSafetyHoldMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof clearSafetyHold>>, ClearSafetyHoldMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  clearSafetyHold(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ClearSafetyHoldMutationResult = NonNullable<Awaited<ReturnType<typeof clearSafetyHold>>>
+    export type ClearSafetyHoldMutationBody = BodyType<ReasonInput>
+    export type ClearSafetyHoldMutationError = ErrorType<unknown>
+    export type ClearSafetyHoldMutationVariables = {id: number;data: BodyType<ReasonInput>}
+
+    export const useClearSafetyHold = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearSafetyHold>>, TError,ClearSafetyHoldMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof clearSafetyHold>>,
+        TError,
+        ClearSafetyHoldMutationVariables,
+        TContext
+      > => {
+      return useMutation(getClearSafetyHoldMutationOptions(options), queryClient);
+    }
+
+export const getAdminReleaseClaimUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/claims/${id}/release`
+}
+
+export const adminReleaseClaim = async (id: number,
+    releaseInput: ReleaseInput, options?: Parameters<typeof customFetch>[1]): Promise<BatchDetail> => {
+
+  return customFetch<BatchDetail>(getAdminReleaseClaimUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(releaseInput)
+  }
+);}
+
+
+
+
+
+export const getAdminReleaseClaimMutationKey = () => ['adminReleaseClaim'] as const;
+
+export const getAdminReleaseClaimMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminReleaseClaim>>, TError,AdminReleaseClaimMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminReleaseClaim>>, TError,AdminReleaseClaimMutationVariables, TContext> => {
+
+const mutationKey = getAdminReleaseClaimMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminReleaseClaim>>, AdminReleaseClaimMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  adminReleaseClaim(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminReleaseClaimMutationResult = NonNullable<Awaited<ReturnType<typeof adminReleaseClaim>>>
+    export type AdminReleaseClaimMutationBody = BodyType<ReleaseInput>
+    export type AdminReleaseClaimMutationError = ErrorType<unknown>
+    export type AdminReleaseClaimMutationVariables = {id: number;data: BodyType<ReleaseInput>}
+
+    export const useAdminReleaseClaim = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminReleaseClaim>>, TError,AdminReleaseClaimMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof adminReleaseClaim>>,
+        TError,
+        AdminReleaseClaimMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAdminReleaseClaimMutationOptions(options), queryClient);
     }
 

@@ -23,10 +23,11 @@ import {
   type SessionUser,
 } from '@workspace/api-client-react';
 import { errorStatus } from '@/lib/errors';
+import { syncServerTime } from '@/lib/server-time';
 
 const SESSION_KEY = getGetSessionQueryKey();
 
-const isPrivateQuery = (query: Query) =>
+export const isPrivateQuery = (query: Query) =>
   query.queryKey[0] !== SESSION_KEY[0] &&
   query.queryKey[0] !== getGetLandingQueryKey()[0];
 
@@ -43,11 +44,13 @@ function handleUnauthorized() {
 
 export const queryClient: QueryClient = new QueryClient({
   queryCache: new QueryCache({
+    onSuccess: syncServerTime,
     onError: (error) => {
       if (errorStatus(error) === 401) handleUnauthorized();
     },
   }),
   mutationCache: new MutationCache({
+    onSuccess: syncServerTime,
     onError: (error, _variables, _context, mutation) => {
       const key = mutation.options.mutationKey?.[0];
       if (errorStatus(error) === 401 && key !== 'login' && key !== 'logout') {

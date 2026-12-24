@@ -85,7 +85,7 @@ export function requireUser(...roles: AuthUser["role"][]): RequestHandler {
 
 /** Operational access for donors and charities needs a verified organization. */
 export const requireVerified: RequestHandler = (req, _res, next) => {
-  if (!req.user?.isVerified || !req.user.organizationId) {
+  if (req.user?.role !== "admin" && (!req.user?.isVerified || !req.user.organizationId)) {
     throw new HttpError(403, "لم يتم التحقق من منظمتكم بعد. ستتواصل معكم إدارة نِعمة.");
   }
   next();

@@ -1,4 +1,5 @@
 import type {
+  AcceptanceSource,
   Activity,
   Batch,
   BatchStatus,
@@ -88,6 +89,12 @@ export function vehicleStatus(vehicle: Vehicle): Status {
   return { label: 'متاحة', tone: 'green' };
 }
 
+export const SOURCES: Record<AcceptanceSource, string> = {
+  charity_app: 'حجز من المنصة',
+  admin_phone: 'موافقة هاتفية سجّلتها الإدارة',
+  admin_whatsapp: 'موافقة عبر واتساب سجّلتها الإدارة',
+};
+
 const ENTITIES: Record<string, string> = {
   batch: 'دفعة',
   food_batch: 'دفعة',
@@ -103,14 +110,21 @@ const ENTITIES: Record<string, string> = {
 };
 
 const VERBS: [RegExp, string][] = [
-  [/creat|publish|add/, 'إضافة'],
+  [/clear/, 'رفع تعليق السلامة'],
+  [/safety/, 'تعليق لأسباب السلامة'],
+  [/backup/, 'تواصل مع جمعية احتياطية'],
+  [/outreach|wave/, 'تواصل مع الجمعيات'],
+  [/accept/, 'تسجيل موافقة'],
+  [/releas/, 'تحرير حجز'],
+  [/publish/, 'نشر'],
+  [/creat|add/, 'إضافة'],
   [/verif/, 'توثيق'],
   [/unblock|activat|approv/, 'تفعيل'],
   [/block/, 'حظر'],
   [/reject/, 'رفض'],
   [/reserv|claim/, 'حجز'],
   [/collect|pickup/, 'استلام'],
-  [/cancel|releas/, 'إلغاء'],
+  [/cancel/, 'إلغاء'],
   [/expir/, 'انتهاء مهلة'],
   [/hold/, 'تعليق'],
   [/fallback/, 'تحويل للمسار البديل'],
@@ -119,9 +133,28 @@ const VERBS: [RegExp, string][] = [
   [/updat|edit|feature|status/, 'تحديث'],
 ];
 
+const ACTIONS: Record<string, string> = {
+  batch_published: 'نشر الدفعة',
+  batch_cancelled: 'إلغاء الدفعة',
+  batch_expired: 'انتهت مهلة الدفعة',
+  batch_collected: 'تم الاستلام',
+  claim_reserved_charity_app: 'حجز عبر المنصة',
+  claim_reserved_admin_phone: 'تسجيل قبول هاتفي',
+  claim_reserved_admin_whatsapp: 'تسجيل قبول عبر واتساب',
+  claim_released: 'تحرير الحجز',
+  claim_expired: 'انتهت مهلة الحجز',
+  safety_hold_set: 'تعليق للسلامة',
+  safety_hold_cleared: 'رفع تعليق السلامة',
+  backup_outreach_started: 'بدء المسار البديل',
+  vehicle_created: 'إضافة وسيلة نقل',
+  vehicle_updated: 'تحديث وسيلة نقل',
+};
+
 /** Audit actions may arrive as Arabic text or as machine codes. */
 export function activityLabel(activity: Activity): string {
   if (/[\u0600-\u06FF]/.test(activity.action)) return activity.action;
+  const known = ACTIONS[activity.action];
+  if (known) return known;
   const action = activity.action.toLowerCase();
   const verb = VERBS.find(([pattern]) => pattern.test(action))?.[1] ?? 'تحديث';
   const entity =

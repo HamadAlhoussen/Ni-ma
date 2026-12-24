@@ -3,9 +3,11 @@ import type { RequestHandler } from "express";
 import { ListNotificationsResponse, MarkNotificationReadParams } from "@workspace/api-zod";
 import { db, notifications } from "@workspace/db";
 import { HttpError } from "../lib/http-error";
+import { expireStale } from "../services/expiry";
 import { parse } from "../validators/parse";
 
 export const list: RequestHandler = async (req, res) => {
+  await expireStale();
   const result = await db
     .select()
     .from(notifications)

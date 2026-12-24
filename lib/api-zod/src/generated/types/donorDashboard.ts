@@ -9,6 +9,7 @@ import type { Batch } from './batch';
 import type { DayMeals } from './dayMeals';
 
 export interface DonorDashboard {
+  serverTime: Date;
   activeCount: number;
   collectedCount: number;
   verifiedMeals: number;

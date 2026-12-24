@@ -87,6 +87,7 @@ export const LogoutResponse = zod.void()
 
 
 export const GetDonorDashboardResponse = zod.object({
+  "serverTime": zod.coerce.date(),
   "activeCount": zod.int(),
   "collectedCount": zod.int(),
   "verifiedMeals": zod.int(),
@@ -116,6 +117,7 @@ export const GetDonorDashboardResponse = zod.object({
 
 
 export const GetCharityDashboardResponse = zod.object({
+  "serverTime": zod.coerce.date(),
   "collectedCount": zod.int(),
   "collectedMeals": zod.int(),
   "eligibleBatches": zod.array(zod.object({
@@ -162,6 +164,7 @@ export const GetCharityDashboardResponse = zod.object({
 
 
 export const GetAdminDashboardResponse = zod.object({
+  "serverTime": zod.coerce.date(),
   "kpis": zod.object({
   "rescueRate": zod.number().nullable().describe('Percent 0-100; null = no data'),
   "avgResponseMinutes": zod.number().nullable(),
@@ -474,6 +477,994 @@ export const SetOrganizationStatusResponse = zod.object({
   "userEmail": zod.string(),
   "userPhone": zod.string(),
   "userStatus": zod.enum(['pending', 'active', 'rejected', 'blocked'])
+})
+
+
+export const GetDonationDefaultsResponse = zod.object({
+  "address": zod.string(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "coordinatorPhone": zod.string()
+})
+
+
+export const UploadBatchImageBody = zod.object({
+  "image": zod.instanceof(Blob)
+})
+
+export const UploadBatchImageResponse = zod.object({
+  "imageRef": zod.string()
+})
+
+
+export const createDonationBodyTitleMin = 3;
+export const createDonationBodyTitleMax = 255;
+
+export const createDonationBodyDescriptionMax = 1000;
+
+export const createDonationBodyEstimatedQuantityMin = 1;
+export const createDonationBodyEstimatedQuantityMax = 100000;
+
+export const createDonationBodyImageRefMax = 120;
+
+export const createDonationBodyAddressMin = 3;
+export const createDonationBodyAddressMax = 500;
+
+export const createDonationBodyLatitudeMin = -90;
+export const createDonationBodyLatitudeMax = 90;
+
+export const createDonationBodyLongitudeMin = -180;
+export const createDonationBodyLongitudeMax = 180;
+
+export const createDonationBodyCoordinatorPhoneRegExp = new RegExp('^\\+[1-9][0-9]{7,14}$');
+export const createDonationBodyChecklistPackagingConditionMin = 2;
+export const createDonationBodyChecklistPackagingConditionMax = 255;
+
+export const createDonationBodyChecklistStorageMethodMin = 2;
+export const createDonationBodyChecklistStorageMethodMax = 255;
+
+export const createDonationBodyChecklistAllergensMax = 500;
+
+
+
+export const CreateDonationBody = zod.object({
+  "title": zod.string().min(createDonationBodyTitleMin).max(createDonationBodyTitleMax),
+  "foodType": zod.enum(['packaged', 'dry', 'bakery', 'cooked']),
+  "description": zod.string().max(createDonationBodyDescriptionMax).optional(),
+  "estimatedQuantity": zod.int().min(createDonationBodyEstimatedQuantityMin).max(createDonationBodyEstimatedQuantityMax),
+  "imageRef": zod.string().max(createDonationBodyImageRefMax).optional(),
+  "address": zod.string().min(createDonationBodyAddressMin).max(createDonationBodyAddressMax),
+  "latitude": zod.number().min(createDonationBodyLatitudeMin).max(createDonationBodyLatitudeMax),
+  "longitude": zod.number().min(createDonationBodyLongitudeMin).max(createDonationBodyLongitudeMax),
+  "coordinatorPhone": zod.string().regex(createDonationBodyCoordinatorPhoneRegExp),
+  "pickupWindowStart": zod.coerce.date(),
+  "pickupWindowEnd": zod.coerce.date(),
+  "requiredTransport": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "checklist": zod.object({
+  "packagingCondition": zod.string().min(createDonationBodyChecklistPackagingConditionMin).max(createDonationBodyChecklistPackagingConditionMax),
+  "storageMethod": zod.string().min(createDonationBodyChecklistStorageMethodMin).max(createDonationBodyChecklistStorageMethodMax),
+  "prepTime": zod.coerce.date().optional().describe('Required for cooked food'),
+  "allergens": zod.string().max(createDonationBodyChecklistAllergensMax).optional().describe('Required unless allergensUnknown'),
+  "allergensUnknown": zod.boolean(),
+  "isPreviouslyServed": zod.boolean().describe('Must be false'),
+  "isUnopened": zod.boolean().describe('Must be true (packaging sealed)'),
+  "properStorage": zod.boolean().describe('Must be true'),
+  "withinSafeTime": zod.boolean().describe('Must be true')
+})
+})
+
+export const CreateDonationResponse = zod.object({
+  "batch": zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "donorName": zod.string(),
+  "foodType": zod.enum(['packaged', 'dry', 'bakery', 'cooked']),
+  "estimatedQuantity": zod.int(),
+  "pickupWindowStart": zod.coerce.date(),
+  "pickupWindowEnd": zod.coerce.date(),
+  "requiredTransport": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "status": zod.enum(['available', 'reserved', 'collected', 'expired', 'fallback', 'cancelled']),
+  "isSafetyHold": zod.boolean(),
+  "locationAddress": zod.string(),
+  "imageUrl": zod.string().nullable().describe('Path relative to the app base URL, e.g. images/food-meals.jpg'),
+  "publishedAt": zod.coerce.date(),
+  "receivedMeals": zod.int().nullable().describe('Verified meal count after pickup'),
+  "charityName": zod.string().nullable().describe('Charity holding or having collected the batch'),
+  "distanceKm": zod.number().nullable().describe('Only set on the charity dashboard')
+}),
+  "description": zod.string().nullable(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "mapUrl": zod.string(),
+  "coordinatorPhone": zod.string().nullable().describe('null when the viewer is not authorized'),
+  "safetyHoldReason": zod.string().nullable(),
+  "cancelReason": zod.string().nullable(),
+  "checklist": zod.object({
+  "packagingCondition": zod.string(),
+  "storageMethod": zod.string(),
+  "prepTime": zod.coerce.date().nullable(),
+  "allergens": zod.string().nullable(),
+  "allergensUnknown": zod.boolean(),
+  "confirmedAt": zod.coerce.date()
+}),
+  "claim": zod.union([zod.object({
+  "id": zod.int(),
+  "status": zod.enum(['reserved', 'collected', 'cancelled', 'expired']),
+  "source": zod.enum(['charity_app', 'admin_phone', 'admin_whatsapp']),
+  "reservedAt": zod.coerce.date(),
+  "expiresAt": zod.coerce.date(),
+  "releaseReason": zod.string().nullable(),
+  "charityId": zod.int(),
+  "charityName": zod.string(),
+  "charityPhone": zod.string(),
+  "charityContact": zod.string(),
+  "vehicleType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "vehicleCapacity": zod.int()
+}),zod.null()]),
+  "events": zod.array(zod.object({
+  "id": zod.int(),
+  "action": zod.string(),
+  "entityType": zod.string(),
+  "entityId": zod.int(),
+  "actorName": zod.string().nullable().describe('null means automation'),
+  "createdAt": zod.coerce.date()
+})).describe('State timeline'),
+  "eligibleVehicles": zod.array(zod.object({
+  "id": zod.int(),
+  "transportType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "capacity": zod.int(),
+  "isActive": zod.boolean(),
+  "isAvailable": zod.boolean(),
+  "isBusy": zod.boolean().describe('Holds an active reservation')
+})).describe('Charity viewer only'),
+  "canCancel": zod.boolean(),
+  "canReserve": zod.boolean(),
+  "reserveBlockedReason": zod.string().nullable().describe('Arabic explanation for a charity that cannot reserve'),
+  "serverTime": zod.coerce.date()
+})
+
+
+export const GetBatchParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const GetBatchResponse = zod.object({
+  "batch": zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "donorName": zod.string(),
+  "foodType": zod.enum(['packaged', 'dry', 'bakery', 'cooked']),
+  "estimatedQuantity": zod.int(),
+  "pickupWindowStart": zod.coerce.date(),
+  "pickupWindowEnd": zod.coerce.date(),
+  "requiredTransport": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "status": zod.enum(['available', 'reserved', 'collected', 'expired', 'fallback', 'cancelled']),
+  "isSafetyHold": zod.boolean(),
+  "locationAddress": zod.string(),
+  "imageUrl": zod.string().nullable().describe('Path relative to the app base URL, e.g. images/food-meals.jpg'),
+  "publishedAt": zod.coerce.date(),
+  "receivedMeals": zod.int().nullable().describe('Verified meal count after pickup'),
+  "charityName": zod.string().nullable().describe('Charity holding or having collected the batch'),
+  "distanceKm": zod.number().nullable().describe('Only set on the charity dashboard')
+}),
+  "description": zod.string().nullable(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "mapUrl": zod.string(),
+  "coordinatorPhone": zod.string().nullable().describe('null when the viewer is not authorized'),
+  "safetyHoldReason": zod.string().nullable(),
+  "cancelReason": zod.string().nullable(),
+  "checklist": zod.object({
+  "packagingCondition": zod.string(),
+  "storageMethod": zod.string(),
+  "prepTime": zod.coerce.date().nullable(),
+  "allergens": zod.string().nullable(),
+  "allergensUnknown": zod.boolean(),
+  "confirmedAt": zod.coerce.date()
+}),
+  "claim": zod.union([zod.object({
+  "id": zod.int(),
+  "status": zod.enum(['reserved', 'collected', 'cancelled', 'expired']),
+  "source": zod.enum(['charity_app', 'admin_phone', 'admin_whatsapp']),
+  "reservedAt": zod.coerce.date(),
+  "expiresAt": zod.coerce.date(),
+  "releaseReason": zod.string().nullable(),
+  "charityId": zod.int(),
+  "charityName": zod.string(),
+  "charityPhone": zod.string(),
+  "charityContact": zod.string(),
+  "vehicleType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "vehicleCapacity": zod.int()
+}),zod.null()]),
+  "events": zod.array(zod.object({
+  "id": zod.int(),
+  "action": zod.string(),
+  "entityType": zod.string(),
+  "entityId": zod.int(),
+  "actorName": zod.string().nullable().describe('null means automation'),
+  "createdAt": zod.coerce.date()
+})).describe('State timeline'),
+  "eligibleVehicles": zod.array(zod.object({
+  "id": zod.int(),
+  "transportType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "capacity": zod.int(),
+  "isActive": zod.boolean(),
+  "isAvailable": zod.boolean(),
+  "isBusy": zod.boolean().describe('Holds an active reservation')
+})).describe('Charity viewer only'),
+  "canCancel": zod.boolean(),
+  "canReserve": zod.boolean(),
+  "reserveBlockedReason": zod.string().nullable().describe('Arabic explanation for a charity that cannot reserve'),
+  "serverTime": zod.coerce.date()
+})
+
+
+export const CancelBatchParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const cancelBatchBodyReasonMin = 3;
+export const cancelBatchBodyReasonMax = 500;
+
+
+
+export const CancelBatchBody = zod.object({
+  "reason": zod.string().min(cancelBatchBodyReasonMin).max(cancelBatchBodyReasonMax)
+})
+
+export const CancelBatchResponse = zod.object({
+  "batch": zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "donorName": zod.string(),
+  "foodType": zod.enum(['packaged', 'dry', 'bakery', 'cooked']),
+  "estimatedQuantity": zod.int(),
+  "pickupWindowStart": zod.coerce.date(),
+  "pickupWindowEnd": zod.coerce.date(),
+  "requiredTransport": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "status": zod.enum(['available', 'reserved', 'collected', 'expired', 'fallback', 'cancelled']),
+  "isSafetyHold": zod.boolean(),
+  "locationAddress": zod.string(),
+  "imageUrl": zod.string().nullable().describe('Path relative to the app base URL, e.g. images/food-meals.jpg'),
+  "publishedAt": zod.coerce.date(),
+  "receivedMeals": zod.int().nullable().describe('Verified meal count after pickup'),
+  "charityName": zod.string().nullable().describe('Charity holding or having collected the batch'),
+  "distanceKm": zod.number().nullable().describe('Only set on the charity dashboard')
+}),
+  "description": zod.string().nullable(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "mapUrl": zod.string(),
+  "coordinatorPhone": zod.string().nullable().describe('null when the viewer is not authorized'),
+  "safetyHoldReason": zod.string().nullable(),
+  "cancelReason": zod.string().nullable(),
+  "checklist": zod.object({
+  "packagingCondition": zod.string(),
+  "storageMethod": zod.string(),
+  "prepTime": zod.coerce.date().nullable(),
+  "allergens": zod.string().nullable(),
+  "allergensUnknown": zod.boolean(),
+  "confirmedAt": zod.coerce.date()
+}),
+  "claim": zod.union([zod.object({
+  "id": zod.int(),
+  "status": zod.enum(['reserved', 'collected', 'cancelled', 'expired']),
+  "source": zod.enum(['charity_app', 'admin_phone', 'admin_whatsapp']),
+  "reservedAt": zod.coerce.date(),
+  "expiresAt": zod.coerce.date(),
+  "releaseReason": zod.string().nullable(),
+  "charityId": zod.int(),
+  "charityName": zod.string(),
+  "charityPhone": zod.string(),
+  "charityContact": zod.string(),
+  "vehicleType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "vehicleCapacity": zod.int()
+}),zod.null()]),
+  "events": zod.array(zod.object({
+  "id": zod.int(),
+  "action": zod.string(),
+  "entityType": zod.string(),
+  "entityId": zod.int(),
+  "actorName": zod.string().nullable().describe('null means automation'),
+  "createdAt": zod.coerce.date()
+})).describe('State timeline'),
+  "eligibleVehicles": zod.array(zod.object({
+  "id": zod.int(),
+  "transportType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "capacity": zod.int(),
+  "isActive": zod.boolean(),
+  "isAvailable": zod.boolean(),
+  "isBusy": zod.boolean().describe('Holds an active reservation')
+})).describe('Charity viewer only'),
+  "canCancel": zod.boolean(),
+  "canReserve": zod.boolean(),
+  "reserveBlockedReason": zod.string().nullable().describe('Arabic explanation for a charity that cannot reserve'),
+  "serverTime": zod.coerce.date()
+})
+
+
+export const ListVehiclesResponseItem = zod.object({
+  "id": zod.int(),
+  "transportType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "capacity": zod.int(),
+  "isActive": zod.boolean(),
+  "isAvailable": zod.boolean(),
+  "isBusy": zod.boolean().describe('Holds an active reservation')
+})
+export const ListVehiclesResponse = zod.array(ListVehiclesResponseItem)
+
+
+export const createVehicleBodyCapacityMin = 1;
+export const createVehicleBodyCapacityMax = 100000;
+
+
+
+export const CreateVehicleBody = zod.object({
+  "transportType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "capacity": zod.int().min(createVehicleBodyCapacityMin).max(createVehicleBodyCapacityMax)
+})
+
+export const CreateVehicleResponse = zod.object({
+  "id": zod.int(),
+  "transportType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "capacity": zod.int(),
+  "isActive": zod.boolean(),
+  "isAvailable": zod.boolean(),
+  "isBusy": zod.boolean().describe('Holds an active reservation')
+})
+
+
+export const UpdateVehicleParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const updateVehicleBodyCapacityMin = 1;
+export const updateVehicleBodyCapacityMax = 100000;
+
+
+
+export const UpdateVehicleBody = zod.object({
+  "transportType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']).optional(),
+  "capacity": zod.int().min(updateVehicleBodyCapacityMin).max(updateVehicleBodyCapacityMax).optional(),
+  "isActive": zod.boolean().optional(),
+  "isAvailable": zod.boolean().optional()
+})
+
+export const UpdateVehicleResponse = zod.object({
+  "id": zod.int(),
+  "transportType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "capacity": zod.int(),
+  "isActive": zod.boolean(),
+  "isAvailable": zod.boolean(),
+  "isBusy": zod.boolean().describe('Holds an active reservation')
+})
+
+
+export const ReserveBatchParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const ReserveBatchBody = zod.object({
+  "vehicleId": zod.int(),
+  "teamConfirmed": zod.boolean().describe('Must be true')
+})
+
+export const ReserveBatchResponse = zod.object({
+  "batch": zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "donorName": zod.string(),
+  "foodType": zod.enum(['packaged', 'dry', 'bakery', 'cooked']),
+  "estimatedQuantity": zod.int(),
+  "pickupWindowStart": zod.coerce.date(),
+  "pickupWindowEnd": zod.coerce.date(),
+  "requiredTransport": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "status": zod.enum(['available', 'reserved', 'collected', 'expired', 'fallback', 'cancelled']),
+  "isSafetyHold": zod.boolean(),
+  "locationAddress": zod.string(),
+  "imageUrl": zod.string().nullable().describe('Path relative to the app base URL, e.g. images/food-meals.jpg'),
+  "publishedAt": zod.coerce.date(),
+  "receivedMeals": zod.int().nullable().describe('Verified meal count after pickup'),
+  "charityName": zod.string().nullable().describe('Charity holding or having collected the batch'),
+  "distanceKm": zod.number().nullable().describe('Only set on the charity dashboard')
+}),
+  "description": zod.string().nullable(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "mapUrl": zod.string(),
+  "coordinatorPhone": zod.string().nullable().describe('null when the viewer is not authorized'),
+  "safetyHoldReason": zod.string().nullable(),
+  "cancelReason": zod.string().nullable(),
+  "checklist": zod.object({
+  "packagingCondition": zod.string(),
+  "storageMethod": zod.string(),
+  "prepTime": zod.coerce.date().nullable(),
+  "allergens": zod.string().nullable(),
+  "allergensUnknown": zod.boolean(),
+  "confirmedAt": zod.coerce.date()
+}),
+  "claim": zod.union([zod.object({
+  "id": zod.int(),
+  "status": zod.enum(['reserved', 'collected', 'cancelled', 'expired']),
+  "source": zod.enum(['charity_app', 'admin_phone', 'admin_whatsapp']),
+  "reservedAt": zod.coerce.date(),
+  "expiresAt": zod.coerce.date(),
+  "releaseReason": zod.string().nullable(),
+  "charityId": zod.int(),
+  "charityName": zod.string(),
+  "charityPhone": zod.string(),
+  "charityContact": zod.string(),
+  "vehicleType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "vehicleCapacity": zod.int()
+}),zod.null()]),
+  "events": zod.array(zod.object({
+  "id": zod.int(),
+  "action": zod.string(),
+  "entityType": zod.string(),
+  "entityId": zod.int(),
+  "actorName": zod.string().nullable().describe('null means automation'),
+  "createdAt": zod.coerce.date()
+})).describe('State timeline'),
+  "eligibleVehicles": zod.array(zod.object({
+  "id": zod.int(),
+  "transportType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "capacity": zod.int(),
+  "isActive": zod.boolean(),
+  "isAvailable": zod.boolean(),
+  "isBusy": zod.boolean().describe('Holds an active reservation')
+})).describe('Charity viewer only'),
+  "canCancel": zod.boolean(),
+  "canReserve": zod.boolean(),
+  "reserveBlockedReason": zod.string().nullable().describe('Arabic explanation for a charity that cannot reserve'),
+  "serverTime": zod.coerce.date()
+})
+
+
+export const GetClaimParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const GetClaimResponse = zod.object({
+  "batch": zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "donorName": zod.string(),
+  "foodType": zod.enum(['packaged', 'dry', 'bakery', 'cooked']),
+  "estimatedQuantity": zod.int(),
+  "pickupWindowStart": zod.coerce.date(),
+  "pickupWindowEnd": zod.coerce.date(),
+  "requiredTransport": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "status": zod.enum(['available', 'reserved', 'collected', 'expired', 'fallback', 'cancelled']),
+  "isSafetyHold": zod.boolean(),
+  "locationAddress": zod.string(),
+  "imageUrl": zod.string().nullable().describe('Path relative to the app base URL, e.g. images/food-meals.jpg'),
+  "publishedAt": zod.coerce.date(),
+  "receivedMeals": zod.int().nullable().describe('Verified meal count after pickup'),
+  "charityName": zod.string().nullable().describe('Charity holding or having collected the batch'),
+  "distanceKm": zod.number().nullable().describe('Only set on the charity dashboard')
+}),
+  "description": zod.string().nullable(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "mapUrl": zod.string(),
+  "coordinatorPhone": zod.string().nullable().describe('null when the viewer is not authorized'),
+  "safetyHoldReason": zod.string().nullable(),
+  "cancelReason": zod.string().nullable(),
+  "checklist": zod.object({
+  "packagingCondition": zod.string(),
+  "storageMethod": zod.string(),
+  "prepTime": zod.coerce.date().nullable(),
+  "allergens": zod.string().nullable(),
+  "allergensUnknown": zod.boolean(),
+  "confirmedAt": zod.coerce.date()
+}),
+  "claim": zod.union([zod.object({
+  "id": zod.int(),
+  "status": zod.enum(['reserved', 'collected', 'cancelled', 'expired']),
+  "source": zod.enum(['charity_app', 'admin_phone', 'admin_whatsapp']),
+  "reservedAt": zod.coerce.date(),
+  "expiresAt": zod.coerce.date(),
+  "releaseReason": zod.string().nullable(),
+  "charityId": zod.int(),
+  "charityName": zod.string(),
+  "charityPhone": zod.string(),
+  "charityContact": zod.string(),
+  "vehicleType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "vehicleCapacity": zod.int()
+}),zod.null()]),
+  "events": zod.array(zod.object({
+  "id": zod.int(),
+  "action": zod.string(),
+  "entityType": zod.string(),
+  "entityId": zod.int(),
+  "actorName": zod.string().nullable().describe('null means automation'),
+  "createdAt": zod.coerce.date()
+})).describe('State timeline'),
+  "eligibleVehicles": zod.array(zod.object({
+  "id": zod.int(),
+  "transportType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "capacity": zod.int(),
+  "isActive": zod.boolean(),
+  "isAvailable": zod.boolean(),
+  "isBusy": zod.boolean().describe('Holds an active reservation')
+})).describe('Charity viewer only'),
+  "canCancel": zod.boolean(),
+  "canReserve": zod.boolean(),
+  "reserveBlockedReason": zod.string().nullable().describe('Arabic explanation for a charity that cannot reserve'),
+  "serverTime": zod.coerce.date()
+})
+
+
+export const ReleaseClaimParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const releaseClaimBodyReasonMin = 3;
+export const releaseClaimBodyReasonMax = 500;
+
+
+
+export const ReleaseClaimBody = zod.object({
+  "reason": zod.string().min(releaseClaimBodyReasonMin).max(releaseClaimBodyReasonMax),
+  "isSafetyRejection": zod.boolean()
+})
+
+export const ReleaseClaimResponse = zod.object({
+  "batch": zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "donorName": zod.string(),
+  "foodType": zod.enum(['packaged', 'dry', 'bakery', 'cooked']),
+  "estimatedQuantity": zod.int(),
+  "pickupWindowStart": zod.coerce.date(),
+  "pickupWindowEnd": zod.coerce.date(),
+  "requiredTransport": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "status": zod.enum(['available', 'reserved', 'collected', 'expired', 'fallback', 'cancelled']),
+  "isSafetyHold": zod.boolean(),
+  "locationAddress": zod.string(),
+  "imageUrl": zod.string().nullable().describe('Path relative to the app base URL, e.g. images/food-meals.jpg'),
+  "publishedAt": zod.coerce.date(),
+  "receivedMeals": zod.int().nullable().describe('Verified meal count after pickup'),
+  "charityName": zod.string().nullable().describe('Charity holding or having collected the batch'),
+  "distanceKm": zod.number().nullable().describe('Only set on the charity dashboard')
+}),
+  "description": zod.string().nullable(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "mapUrl": zod.string(),
+  "coordinatorPhone": zod.string().nullable().describe('null when the viewer is not authorized'),
+  "safetyHoldReason": zod.string().nullable(),
+  "cancelReason": zod.string().nullable(),
+  "checklist": zod.object({
+  "packagingCondition": zod.string(),
+  "storageMethod": zod.string(),
+  "prepTime": zod.coerce.date().nullable(),
+  "allergens": zod.string().nullable(),
+  "allergensUnknown": zod.boolean(),
+  "confirmedAt": zod.coerce.date()
+}),
+  "claim": zod.union([zod.object({
+  "id": zod.int(),
+  "status": zod.enum(['reserved', 'collected', 'cancelled', 'expired']),
+  "source": zod.enum(['charity_app', 'admin_phone', 'admin_whatsapp']),
+  "reservedAt": zod.coerce.date(),
+  "expiresAt": zod.coerce.date(),
+  "releaseReason": zod.string().nullable(),
+  "charityId": zod.int(),
+  "charityName": zod.string(),
+  "charityPhone": zod.string(),
+  "charityContact": zod.string(),
+  "vehicleType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "vehicleCapacity": zod.int()
+}),zod.null()]),
+  "events": zod.array(zod.object({
+  "id": zod.int(),
+  "action": zod.string(),
+  "entityType": zod.string(),
+  "entityId": zod.int(),
+  "actorName": zod.string().nullable().describe('null means automation'),
+  "createdAt": zod.coerce.date()
+})).describe('State timeline'),
+  "eligibleVehicles": zod.array(zod.object({
+  "id": zod.int(),
+  "transportType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "capacity": zod.int(),
+  "isActive": zod.boolean(),
+  "isAvailable": zod.boolean(),
+  "isBusy": zod.boolean().describe('Holds an active reservation')
+})).describe('Charity viewer only'),
+  "canCancel": zod.boolean(),
+  "canReserve": zod.boolean(),
+  "reserveBlockedReason": zod.string().nullable().describe('Arabic explanation for a charity that cannot reserve'),
+  "serverTime": zod.coerce.date()
+})
+
+
+export const ListAllBatchesResponseItem = zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "donorName": zod.string(),
+  "foodType": zod.enum(['packaged', 'dry', 'bakery', 'cooked']),
+  "estimatedQuantity": zod.int(),
+  "pickupWindowStart": zod.coerce.date(),
+  "pickupWindowEnd": zod.coerce.date(),
+  "requiredTransport": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "status": zod.enum(['available', 'reserved', 'collected', 'expired', 'fallback', 'cancelled']),
+  "isSafetyHold": zod.boolean(),
+  "locationAddress": zod.string(),
+  "imageUrl": zod.string().nullable().describe('Path relative to the app base URL, e.g. images/food-meals.jpg'),
+  "publishedAt": zod.coerce.date(),
+  "receivedMeals": zod.int().nullable().describe('Verified meal count after pickup'),
+  "charityName": zod.string().nullable().describe('Charity holding or having collected the batch'),
+  "distanceKm": zod.number().nullable().describe('Only set on the charity dashboard')
+})
+export const ListAllBatchesResponse = zod.array(ListAllBatchesResponseItem)
+
+
+export const GetCoordinationParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const GetCoordinationResponse = zod.object({
+  "candidates": zod.array(zod.object({
+  "charityId": zod.int(),
+  "name": zod.string(),
+  "officialPhone": zod.string(),
+  "contactPerson": zod.string(),
+  "distanceKm": zod.number(),
+  "vehicles": zod.array(zod.object({
+  "id": zod.int(),
+  "transportType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "capacity": zod.int(),
+  "isActive": zod.boolean(),
+  "isAvailable": zod.boolean(),
+  "isBusy": zod.boolean().describe('Holds an active reservation')
+})),
+  "inCurrentWave": zod.boolean(),
+  "request": zod.object({
+  "text": zod.string(),
+  "url": zod.string()
+})
+})).describe('Eligible charities, nearest first'),
+  "assignment": zod.union([zod.object({
+  "text": zod.string(),
+  "url": zod.string()
+}),zod.null()]).describe('Confirmed assignment message, only while reserved'),
+  "outreachStage": zod.enum(['not_started', 'nearest_two', 'all_eligible', 'backup', 'stopped']),
+  "outreachStartedAt": zod.coerce.date(),
+  "canStartBackup": zod.boolean(),
+  "backupCharityId": zod.int().nullable(),
+  "serverTime": zod.coerce.date()
+})
+
+
+export const RecordAcceptanceParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const RecordAcceptanceBody = zod.object({
+  "charityId": zod.int(),
+  "vehicleId": zod.int(),
+  "source": zod.enum(['admin_phone', 'admin_whatsapp']),
+  "teamConfirmed": zod.boolean()
+})
+
+export const RecordAcceptanceResponse = zod.object({
+  "batch": zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "donorName": zod.string(),
+  "foodType": zod.enum(['packaged', 'dry', 'bakery', 'cooked']),
+  "estimatedQuantity": zod.int(),
+  "pickupWindowStart": zod.coerce.date(),
+  "pickupWindowEnd": zod.coerce.date(),
+  "requiredTransport": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "status": zod.enum(['available', 'reserved', 'collected', 'expired', 'fallback', 'cancelled']),
+  "isSafetyHold": zod.boolean(),
+  "locationAddress": zod.string(),
+  "imageUrl": zod.string().nullable().describe('Path relative to the app base URL, e.g. images/food-meals.jpg'),
+  "publishedAt": zod.coerce.date(),
+  "receivedMeals": zod.int().nullable().describe('Verified meal count after pickup'),
+  "charityName": zod.string().nullable().describe('Charity holding or having collected the batch'),
+  "distanceKm": zod.number().nullable().describe('Only set on the charity dashboard')
+}),
+  "description": zod.string().nullable(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "mapUrl": zod.string(),
+  "coordinatorPhone": zod.string().nullable().describe('null when the viewer is not authorized'),
+  "safetyHoldReason": zod.string().nullable(),
+  "cancelReason": zod.string().nullable(),
+  "checklist": zod.object({
+  "packagingCondition": zod.string(),
+  "storageMethod": zod.string(),
+  "prepTime": zod.coerce.date().nullable(),
+  "allergens": zod.string().nullable(),
+  "allergensUnknown": zod.boolean(),
+  "confirmedAt": zod.coerce.date()
+}),
+  "claim": zod.union([zod.object({
+  "id": zod.int(),
+  "status": zod.enum(['reserved', 'collected', 'cancelled', 'expired']),
+  "source": zod.enum(['charity_app', 'admin_phone', 'admin_whatsapp']),
+  "reservedAt": zod.coerce.date(),
+  "expiresAt": zod.coerce.date(),
+  "releaseReason": zod.string().nullable(),
+  "charityId": zod.int(),
+  "charityName": zod.string(),
+  "charityPhone": zod.string(),
+  "charityContact": zod.string(),
+  "vehicleType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "vehicleCapacity": zod.int()
+}),zod.null()]),
+  "events": zod.array(zod.object({
+  "id": zod.int(),
+  "action": zod.string(),
+  "entityType": zod.string(),
+  "entityId": zod.int(),
+  "actorName": zod.string().nullable().describe('null means automation'),
+  "createdAt": zod.coerce.date()
+})).describe('State timeline'),
+  "eligibleVehicles": zod.array(zod.object({
+  "id": zod.int(),
+  "transportType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "capacity": zod.int(),
+  "isActive": zod.boolean(),
+  "isAvailable": zod.boolean(),
+  "isBusy": zod.boolean().describe('Holds an active reservation')
+})).describe('Charity viewer only'),
+  "canCancel": zod.boolean(),
+  "canReserve": zod.boolean(),
+  "reserveBlockedReason": zod.string().nullable().describe('Arabic explanation for a charity that cannot reserve'),
+  "serverTime": zod.coerce.date()
+})
+
+
+export const StartBackupOutreachParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const StartBackupOutreachBody = zod.object({
+  "charityId": zod.int()
+})
+
+export const StartBackupOutreachResponse = zod.object({
+  "batch": zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "donorName": zod.string(),
+  "foodType": zod.enum(['packaged', 'dry', 'bakery', 'cooked']),
+  "estimatedQuantity": zod.int(),
+  "pickupWindowStart": zod.coerce.date(),
+  "pickupWindowEnd": zod.coerce.date(),
+  "requiredTransport": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "status": zod.enum(['available', 'reserved', 'collected', 'expired', 'fallback', 'cancelled']),
+  "isSafetyHold": zod.boolean(),
+  "locationAddress": zod.string(),
+  "imageUrl": zod.string().nullable().describe('Path relative to the app base URL, e.g. images/food-meals.jpg'),
+  "publishedAt": zod.coerce.date(),
+  "receivedMeals": zod.int().nullable().describe('Verified meal count after pickup'),
+  "charityName": zod.string().nullable().describe('Charity holding or having collected the batch'),
+  "distanceKm": zod.number().nullable().describe('Only set on the charity dashboard')
+}),
+  "description": zod.string().nullable(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "mapUrl": zod.string(),
+  "coordinatorPhone": zod.string().nullable().describe('null when the viewer is not authorized'),
+  "safetyHoldReason": zod.string().nullable(),
+  "cancelReason": zod.string().nullable(),
+  "checklist": zod.object({
+  "packagingCondition": zod.string(),
+  "storageMethod": zod.string(),
+  "prepTime": zod.coerce.date().nullable(),
+  "allergens": zod.string().nullable(),
+  "allergensUnknown": zod.boolean(),
+  "confirmedAt": zod.coerce.date()
+}),
+  "claim": zod.union([zod.object({
+  "id": zod.int(),
+  "status": zod.enum(['reserved', 'collected', 'cancelled', 'expired']),
+  "source": zod.enum(['charity_app', 'admin_phone', 'admin_whatsapp']),
+  "reservedAt": zod.coerce.date(),
+  "expiresAt": zod.coerce.date(),
+  "releaseReason": zod.string().nullable(),
+  "charityId": zod.int(),
+  "charityName": zod.string(),
+  "charityPhone": zod.string(),
+  "charityContact": zod.string(),
+  "vehicleType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "vehicleCapacity": zod.int()
+}),zod.null()]),
+  "events": zod.array(zod.object({
+  "id": zod.int(),
+  "action": zod.string(),
+  "entityType": zod.string(),
+  "entityId": zod.int(),
+  "actorName": zod.string().nullable().describe('null means automation'),
+  "createdAt": zod.coerce.date()
+})).describe('State timeline'),
+  "eligibleVehicles": zod.array(zod.object({
+  "id": zod.int(),
+  "transportType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "capacity": zod.int(),
+  "isActive": zod.boolean(),
+  "isAvailable": zod.boolean(),
+  "isBusy": zod.boolean().describe('Holds an active reservation')
+})).describe('Charity viewer only'),
+  "canCancel": zod.boolean(),
+  "canReserve": zod.boolean(),
+  "reserveBlockedReason": zod.string().nullable().describe('Arabic explanation for a charity that cannot reserve'),
+  "serverTime": zod.coerce.date()
+})
+
+
+export const ClearSafetyHoldParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const clearSafetyHoldBodyReasonMin = 3;
+export const clearSafetyHoldBodyReasonMax = 500;
+
+
+
+export const ClearSafetyHoldBody = zod.object({
+  "reason": zod.string().min(clearSafetyHoldBodyReasonMin).max(clearSafetyHoldBodyReasonMax)
+})
+
+export const ClearSafetyHoldResponse = zod.object({
+  "batch": zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "donorName": zod.string(),
+  "foodType": zod.enum(['packaged', 'dry', 'bakery', 'cooked']),
+  "estimatedQuantity": zod.int(),
+  "pickupWindowStart": zod.coerce.date(),
+  "pickupWindowEnd": zod.coerce.date(),
+  "requiredTransport": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "status": zod.enum(['available', 'reserved', 'collected', 'expired', 'fallback', 'cancelled']),
+  "isSafetyHold": zod.boolean(),
+  "locationAddress": zod.string(),
+  "imageUrl": zod.string().nullable().describe('Path relative to the app base URL, e.g. images/food-meals.jpg'),
+  "publishedAt": zod.coerce.date(),
+  "receivedMeals": zod.int().nullable().describe('Verified meal count after pickup'),
+  "charityName": zod.string().nullable().describe('Charity holding or having collected the batch'),
+  "distanceKm": zod.number().nullable().describe('Only set on the charity dashboard')
+}),
+  "description": zod.string().nullable(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "mapUrl": zod.string(),
+  "coordinatorPhone": zod.string().nullable().describe('null when the viewer is not authorized'),
+  "safetyHoldReason": zod.string().nullable(),
+  "cancelReason": zod.string().nullable(),
+  "checklist": zod.object({
+  "packagingCondition": zod.string(),
+  "storageMethod": zod.string(),
+  "prepTime": zod.coerce.date().nullable(),
+  "allergens": zod.string().nullable(),
+  "allergensUnknown": zod.boolean(),
+  "confirmedAt": zod.coerce.date()
+}),
+  "claim": zod.union([zod.object({
+  "id": zod.int(),
+  "status": zod.enum(['reserved', 'collected', 'cancelled', 'expired']),
+  "source": zod.enum(['charity_app', 'admin_phone', 'admin_whatsapp']),
+  "reservedAt": zod.coerce.date(),
+  "expiresAt": zod.coerce.date(),
+  "releaseReason": zod.string().nullable(),
+  "charityId": zod.int(),
+  "charityName": zod.string(),
+  "charityPhone": zod.string(),
+  "charityContact": zod.string(),
+  "vehicleType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "vehicleCapacity": zod.int()
+}),zod.null()]),
+  "events": zod.array(zod.object({
+  "id": zod.int(),
+  "action": zod.string(),
+  "entityType": zod.string(),
+  "entityId": zod.int(),
+  "actorName": zod.string().nullable().describe('null means automation'),
+  "createdAt": zod.coerce.date()
+})).describe('State timeline'),
+  "eligibleVehicles": zod.array(zod.object({
+  "id": zod.int(),
+  "transportType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "capacity": zod.int(),
+  "isActive": zod.boolean(),
+  "isAvailable": zod.boolean(),
+  "isBusy": zod.boolean().describe('Holds an active reservation')
+})).describe('Charity viewer only'),
+  "canCancel": zod.boolean(),
+  "canReserve": zod.boolean(),
+  "reserveBlockedReason": zod.string().nullable().describe('Arabic explanation for a charity that cannot reserve'),
+  "serverTime": zod.coerce.date()
+})
+
+
+export const AdminReleaseClaimParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const adminReleaseClaimBodyReasonMin = 3;
+export const adminReleaseClaimBodyReasonMax = 500;
+
+
+
+export const AdminReleaseClaimBody = zod.object({
+  "reason": zod.string().min(adminReleaseClaimBodyReasonMin).max(adminReleaseClaimBodyReasonMax),
+  "isSafetyRejection": zod.boolean()
+})
+
+export const AdminReleaseClaimResponse = zod.object({
+  "batch": zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "donorName": zod.string(),
+  "foodType": zod.enum(['packaged', 'dry', 'bakery', 'cooked']),
+  "estimatedQuantity": zod.int(),
+  "pickupWindowStart": zod.coerce.date(),
+  "pickupWindowEnd": zod.coerce.date(),
+  "requiredTransport": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "status": zod.enum(['available', 'reserved', 'collected', 'expired', 'fallback', 'cancelled']),
+  "isSafetyHold": zod.boolean(),
+  "locationAddress": zod.string(),
+  "imageUrl": zod.string().nullable().describe('Path relative to the app base URL, e.g. images/food-meals.jpg'),
+  "publishedAt": zod.coerce.date(),
+  "receivedMeals": zod.int().nullable().describe('Verified meal count after pickup'),
+  "charityName": zod.string().nullable().describe('Charity holding or having collected the batch'),
+  "distanceKm": zod.number().nullable().describe('Only set on the charity dashboard')
+}),
+  "description": zod.string().nullable(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "mapUrl": zod.string(),
+  "coordinatorPhone": zod.string().nullable().describe('null when the viewer is not authorized'),
+  "safetyHoldReason": zod.string().nullable(),
+  "cancelReason": zod.string().nullable(),
+  "checklist": zod.object({
+  "packagingCondition": zod.string(),
+  "storageMethod": zod.string(),
+  "prepTime": zod.coerce.date().nullable(),
+  "allergens": zod.string().nullable(),
+  "allergensUnknown": zod.boolean(),
+  "confirmedAt": zod.coerce.date()
+}),
+  "claim": zod.union([zod.object({
+  "id": zod.int(),
+  "status": zod.enum(['reserved', 'collected', 'cancelled', 'expired']),
+  "source": zod.enum(['charity_app', 'admin_phone', 'admin_whatsapp']),
+  "reservedAt": zod.coerce.date(),
+  "expiresAt": zod.coerce.date(),
+  "releaseReason": zod.string().nullable(),
+  "charityId": zod.int(),
+  "charityName": zod.string(),
+  "charityPhone": zod.string(),
+  "charityContact": zod.string(),
+  "vehicleType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "vehicleCapacity": zod.int()
+}),zod.null()]),
+  "events": zod.array(zod.object({
+  "id": zod.int(),
+  "action": zod.string(),
+  "entityType": zod.string(),
+  "entityId": zod.int(),
+  "actorName": zod.string().nullable().describe('null means automation'),
+  "createdAt": zod.coerce.date()
+})).describe('State timeline'),
+  "eligibleVehicles": zod.array(zod.object({
+  "id": zod.int(),
+  "transportType": zod.enum(['bicycle', 'car', 'van', 'refrigerated']),
+  "capacity": zod.int(),
+  "isActive": zod.boolean(),
+  "isAvailable": zod.boolean(),
+  "isBusy": zod.boolean().describe('Holds an active reservation')
+})).describe('Charity viewer only'),
+  "canCancel": zod.boolean(),
+  "canReserve": zod.boolean(),
+  "reserveBlockedReason": zod.string().nullable().describe('Arabic explanation for a charity that cannot reserve'),
+  "serverTime": zod.coerce.date()
 })
 
 

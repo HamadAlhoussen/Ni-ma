@@ -24,9 +24,9 @@ import {
   formatNullable,
   formatNumber,
 } from '@/lib/format';
-import { activityLabel, batchStatus, TRANSPORT_TYPES } from '@/lib/labels';
+import { activityLabel, batchStatus, isOpenBatch, TRANSPORT_TYPES } from '@/lib/labels';
 
-const QUEUE_COLUMNS: Column<Batch>[] = [
+export const QUEUE_COLUMNS: Column<Batch>[] = [
   {
     label: 'المرجع',
     render: (batch) => (
@@ -37,8 +37,14 @@ const QUEUE_COLUMNS: Column<Batch>[] = [
     label: 'الدفعة',
     render: (batch) => (
       <>
-        <span className="block font-semibold">{batch.title}</span>
-        <span className="text-xs text-muted-foreground">{batch.donorName}</span>
+        <Link
+          to={`/admin/batches/${batch.id}`}
+          className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline"
+          data-testid={`link-batch-${batch.id}`}
+        >
+          {batch.title}
+        </Link>
+        <span className="block text-xs text-muted-foreground">{batch.donorName}</span>
       </>
     ),
   },
@@ -59,7 +65,12 @@ const QUEUE_COLUMNS: Column<Batch>[] = [
   },
   {
     label: 'المتبقي',
-    render: (batch) => <Countdown end={batch.pickupWindowEnd} />,
+    render: (batch) =>
+      isOpenBatch(batch) ? (
+        <Countdown end={batch.pickupWindowEnd} />
+      ) : (
+        <span className="text-[13px] text-muted-foreground">أُغلقت</span>
+      ),
   },
   {
     label: 'الحالة',
@@ -165,6 +176,14 @@ function Overview({ data }: { data: AdminData }) {
                 </div>
               ))}
             </dl>
+            <Link
+              to={`/admin/batches/${urgent.id}`}
+              className="btn btn-primary mt-4"
+              data-testid="link-coordinate-urgent"
+            >
+              تنسيق الاستلام
+              <ArrowLeft className="size-4" aria-hidden="true" />
+            </Link>
           </div>
         </section>
       ) : null}
@@ -178,6 +197,15 @@ function Overview({ data }: { data: AdminData }) {
             <SectionHeading
               title="التبرعات المفتوحة"
               description="المتاحة والمحجوزة وما يحتاج متابعة"
+              aside={
+                <Link
+                  to="/admin/batches"
+                  className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline"
+                  data-testid="link-all-batches"
+                >
+                  جميع التبرعات
+                </Link>
+              }
             />
           </div>
           {data.queue.length ? (

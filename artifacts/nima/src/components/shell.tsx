@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import type { Role } from '@workspace/api-client-react';
 import {
@@ -10,6 +10,7 @@ import {
   LogOut,
   Menu,
   Package,
+  PlusCircle,
   Truck,
   Utensils,
   Wallet,
@@ -34,6 +35,7 @@ const NAV: Record<
     portal: 'بوابة المتبرعين',
     items: [
       { to: '/donor', label: 'لوحة التحكم', icon: LayoutGrid },
+      { to: '/donor/new', label: 'إضافة تبرع', icon: PlusCircle },
       { to: '/donor#my-donations', label: 'تبرعاتي', icon: Package },
       { to: '/donor#impact', label: 'الأثر المجتمعي', icon: Award },
     ],
@@ -43,7 +45,7 @@ const NAV: Record<
     items: [
       { to: '/charity', label: 'التبرعات المتاحة', icon: Utensils },
       { to: '/charity#reservations', label: 'حجوزاتي', icon: BookmarkCheck },
-      { to: '/charity#vehicles', label: 'وسائل النقل', icon: Truck },
+      { to: '/charity/vehicles', label: 'وسائل النقل', icon: Truck },
       { to: '/charity#impact', label: 'الأثر المجتمعي', icon: Award },
     ],
   },
@@ -56,17 +58,29 @@ const NAV: Record<
         label: 'المنشآت والجمعيات',
         icon: Building2,
       },
-      { to: '/admin#queue', label: 'التبرعات المفتوحة', icon: Package },
+      { to: '/admin/batches', label: 'إدارة التبرعات', icon: Package },
       { to: '/admin#sponsorship', label: 'ملخص الرعاية', icon: Wallet },
       { to: '/admin#activity', label: 'سجل العمليات', icon: FileText },
     ],
   },
 };
 
+/** Detail pages highlight the list they belong to. */
+const SECTIONS: [RegExp, string][] = [
+  [/^\/donor\/batches\//, '/donor#my-donations'],
+  [/^\/charity\/claims\//, '/charity#reservations'],
+  [/^\/charity\/batches\//, '/charity'],
+  [/^\/admin\/batches\//, '/admin/batches'],
+];
+
 export function ProtectedShell({ role }: { role: Role }) {
   const auth = useAuth();
   const { pathname, hash } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!window.location.hash) window.scrollTo(0, 0);
+  }, [pathname]);
 
   if (!auth.user) {
     if (auth.isLoading) {
@@ -89,6 +103,9 @@ export function ProtectedShell({ role }: { role: Role }) {
     return <Navigate to={ROLE_HOME[auth.user.role]} replace />;
   }
 
+  const current =
+    SECTIONS.find(([pattern]) => pattern.test(pathname))?.[1] ??
+    `${pathname.replace(/\/$/, '')}${hash}`;
   const { user } = auth;
   const { portal, items } = NAV[role];
   const orgName = user.organizationName ?? user.fullName;
@@ -113,7 +130,7 @@ export function ProtectedShell({ role }: { role: Role }) {
     <>
       <nav aria-label="قائمة لوحة التحكم" className="flex flex-col gap-1.5">
         {items.map(({ to, label, icon: Icon }) => {
-          const active = `${pathname.replace(/\/$/, '')}${hash}` === to;
+          const active = current === to;
           return (
             <Link
               key={to}

@@ -206,6 +206,7 @@ export interface Claim {
 }
 
 export interface DonorDashboard {
+  serverTime: string;
   activeCount: number;
   collectedCount: number;
   verifiedMeals: number;
@@ -214,6 +215,7 @@ export interface DonorDashboard {
 }
 
 export interface CharityDashboard {
+  serverTime: string;
   collectedCount: number;
   collectedMeals: number;
   eligibleBatches: Batch[];
@@ -272,6 +274,7 @@ export interface Activity {
 }
 
 export interface AdminDashboard {
+  serverTime: string;
   kpis: Kpis;
   statusCounts: StatusCount[];
   weeklyMeals: DayMeals[];
@@ -436,5 +439,259 @@ export interface OrganizationUpdate {
 
 export interface AccountStatusInput {
   status: UserStatus;
+}
+
+export interface DonationDefaults {
+  address: string;
+  latitude: number;
+  longitude: number;
+  coordinatorPhone: string;
+}
+
+export interface ImageUpload {
+  /** JPEG */
+  image: Blob | File;
+}
+
+export interface ImageRef {
+  imageRef: string;
+}
+
+export interface ChecklistInput {
+  /**
+     * @minLength 2
+     * @maxLength 255
+     */
+  packagingCondition: string;
+  /**
+     * @minLength 2
+     * @maxLength 255
+     */
+  storageMethod: string;
+  /** Required for cooked food */
+  prepTime?: string;
+  /**
+     * Required unless allergensUnknown
+     * @maxLength 500
+     */
+  allergens?: string;
+  allergensUnknown: boolean;
+  /** Must be false */
+  isPreviouslyServed: boolean;
+  /** Must be true (packaging sealed) */
+  isUnopened: boolean;
+  /** Must be true */
+  properStorage: boolean;
+  /** Must be true */
+  withinSafeTime: boolean;
+}
+
+export interface DonationInput {
+  /**
+     * @minLength 3
+     * @maxLength 255
+     */
+  title: string;
+  foodType: FoodType;
+  /** @maxLength 1000 */
+  description?: string;
+  /**
+     * @minimum 1
+     * @maximum 100000
+     */
+  estimatedQuantity: number;
+  /** @maxLength 120 */
+  imageRef?: string;
+  /**
+     * @minLength 3
+     * @maxLength 500
+     */
+  address: string;
+  /**
+     * @minimum -90
+     * @maximum 90
+     */
+  latitude: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  longitude: number;
+  /** @pattern ^\+[1-9][0-9]{7,14}$ */
+  coordinatorPhone: string;
+  pickupWindowStart: string;
+  pickupWindowEnd: string;
+  requiredTransport: TransportType;
+  checklist: ChecklistInput;
+}
+
+export interface Checklist {
+  packagingCondition: string;
+  storageMethod: string;
+  /** @nullable */
+  prepTime: string | null;
+  /** @nullable */
+  allergens: string | null;
+  allergensUnknown: boolean;
+  confirmedAt: string;
+}
+
+export type AcceptanceSource = typeof AcceptanceSource[keyof typeof AcceptanceSource];
+
+
+export const AcceptanceSource = {
+  charity_app: 'charity_app',
+  admin_phone: 'admin_phone',
+  admin_whatsapp: 'admin_whatsapp',
+} as const;
+
+export interface ClaimInfo {
+  id: number;
+  status: ClaimStatus;
+  source: AcceptanceSource;
+  reservedAt: string;
+  expiresAt: string;
+  /** @nullable */
+  releaseReason: string | null;
+  charityId: number;
+  charityName: string;
+  charityPhone: string;
+  charityContact: string;
+  vehicleType: TransportType;
+  vehicleCapacity: number;
+}
+
+export interface BatchDetail {
+  batch: Batch;
+  /** @nullable */
+  description: string | null;
+  latitude: number;
+  longitude: number;
+  mapUrl: string;
+  /**
+     * null when the viewer is not authorized
+     * @nullable
+     */
+  coordinatorPhone: string | null;
+  /** @nullable */
+  safetyHoldReason: string | null;
+  /** @nullable */
+  cancelReason: string | null;
+  checklist: Checklist;
+  claim: ClaimInfo | null;
+  /** State timeline */
+  events: Activity[];
+  /** Charity viewer only */
+  eligibleVehicles: Vehicle[];
+  canCancel: boolean;
+  canReserve: boolean;
+  /**
+     * Arabic explanation for a charity that cannot reserve
+     * @nullable
+     */
+  reserveBlockedReason: string | null;
+  serverTime: string;
+}
+
+export interface ReasonInput {
+  /**
+     * @minLength 3
+     * @maxLength 500
+     */
+  reason: string;
+}
+
+export interface ReleaseInput {
+  /**
+     * @minLength 3
+     * @maxLength 500
+     */
+  reason: string;
+  isSafetyRejection: boolean;
+}
+
+export interface VehicleInput {
+  transportType: TransportType;
+  /**
+     * @minimum 1
+     * @maximum 100000
+     */
+  capacity: number;
+}
+
+export interface VehicleUpdate {
+  transportType?: TransportType;
+  /**
+     * @minimum 1
+     * @maximum 100000
+     */
+  capacity?: number;
+  isActive?: boolean;
+  isAvailable?: boolean;
+}
+
+export interface ReservationInput {
+  vehicleId: number;
+  /** Must be true */
+  teamConfirmed: boolean;
+}
+
+export type AcceptanceInputSource = typeof AcceptanceInputSource[keyof typeof AcceptanceInputSource];
+
+
+export const AcceptanceInputSource = {
+  admin_phone: 'admin_phone',
+  admin_whatsapp: 'admin_whatsapp',
+} as const;
+
+export interface AcceptanceInput {
+  charityId: number;
+  vehicleId: number;
+  source: AcceptanceInputSource;
+  teamConfirmed: boolean;
+}
+
+export interface BackupInput {
+  charityId: number;
+}
+
+export interface WhatsappMessage {
+  text: string;
+  url: string;
+}
+
+export interface Candidate {
+  charityId: number;
+  name: string;
+  officialPhone: string;
+  contactPerson: string;
+  distanceKm: number;
+  vehicles: Vehicle[];
+  inCurrentWave: boolean;
+  request: WhatsappMessage;
+}
+
+export type CoordinationOutreachStage = typeof CoordinationOutreachStage[keyof typeof CoordinationOutreachStage];
+
+
+export const CoordinationOutreachStage = {
+  not_started: 'not_started',
+  nearest_two: 'nearest_two',
+  all_eligible: 'all_eligible',
+  backup: 'backup',
+  stopped: 'stopped',
+} as const;
+
+export interface Coordination {
+  /** Eligible charities, nearest first */
+  candidates: Candidate[];
+  /** Confirmed assignment message, only while reserved */
+  assignment: WhatsappMessage | null;
+  outreachStage: CoordinationOutreachStage;
+  outreachStartedAt: string;
+  canStartBackup: boolean;
+  /** @nullable */
+  backupCharityId: number | null;
+  serverTime: string;
 }
 

@@ -13,6 +13,7 @@ import type { SponsorshipSummary } from './sponsorshipSummary';
 import type { StatusCount } from './statusCount';
 
 export interface AdminDashboard {
+  serverTime: Date;
   kpis: Kpis;
   statusCounts: StatusCount[];
   weeklyMeals: DayMeals[];

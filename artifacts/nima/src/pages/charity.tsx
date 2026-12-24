@@ -1,23 +1,19 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   getGetCharityDashboardQueryKey,
   useGetCharityDashboard,
   type Batch,
   type Claim,
-  type TransportType,
 } from '@workspace/api-client-react';
 import {
-  Bike,
   CalendarClock,
-  Car,
   CircleCheck,
   Clock,
   MapPin,
   Package,
-  Snowflake,
-  Truck,
+  Search,
   Utensils,
-  type LucideIcon,
 } from 'lucide-react';
 import { WeeklyMealsChart } from '@/components/charts';
 import {
@@ -30,10 +26,16 @@ import {
   StatusBadge,
   type Column,
 } from '@/components/kit';
+import { batchImage, TRANSPORT_ICONS } from '@/components/batch-detail';
 import { OrgMark } from '@/components/brand';
-import { REFRESH_MS, useHashScroll, usePageTitle } from '@/hooks/use-page';
+import { ReserveDialog } from '@/components/reserve-dialog';
 import {
-  assetUrl,
+  REFRESH_MS,
+  useHashScroll,
+  useNow,
+  usePageTitle,
+} from '@/hooks/use-page';
+import {
   formatDateTime,
   formatMeals,
   formatNumber,
@@ -47,19 +49,17 @@ import {
   vehicleStatus,
 } from '@/lib/labels';
 
-const TRANSPORT_ICONS: Record<TransportType, LucideIcon> = {
-  bicycle: Bike,
-  car: Car,
-  van: Truck,
-  refrigerated: Snowflake,
-};
-
-function BatchCard({ batch }: { batch: Batch }) {
+function BatchCard({
+  batch,
+  onReserve,
+}: {
+  batch: Batch;
+  onReserve: () => void;
+}) {
+  const now = useNow(1000);
+  const upcoming = Date.parse(batch.pickupWindowStart) > now;
+  const ended = Date.parse(batch.pickupWindowEnd) <= now;
   const TransportIcon = TRANSPORT_ICONS[batch.requiredTransport];
-  const fallback =
-    batch.foodType === 'bakery'
-      ? 'images/food-bakery.jpg'
-      : 'images/food-meals.jpg';
   return (
     <article
       className="panel flex flex-col overflow-hidden transition-colors duration-150 hover:border-primary"
@@ -67,7 +67,7 @@ function BatchCard({ batch }: { batch: Batch }) {
     >
       <div className="relative">
         <img
-          src={assetUrl(batch.imageUrl ?? fallback)}
+          src={batchImage(batch)}
           alt=""
           loading="lazy"
           className="h-48 w-full bg-leaf object-cover"
@@ -91,7 +91,14 @@ function BatchCard({ batch }: { batch: Batch }) {
           />
         </div>
         <div>
-          <h3 className="text-xl">{batch.title}</h3>
+          <h3 className="text-xl">
+            <Link
+              to={`/charity/batches/${batch.id}`}
+              className="hover:text-primary hover:underline"
+            >
+              {batch.title}
+            </Link>
+          </h3>
           <p className="mt-1 text-[13px] tabular-nums text-muted-foreground">
             {formatMeals(batch.estimatedQuantity)}، {FOOD_TYPES[batch.foodType]}
           </p>
@@ -133,6 +140,31 @@ function BatchCard({ batch }: { batch: Batch }) {
             </span>
           </li>
         </ul>
+        <div className="flex flex-col gap-2">
+          {upcoming ? (
+            <p className="flex min-h-11 items-center justify-center rounded-lg bg-warning-soft px-3 py-2 text-center text-[13px] font-semibold tabular-nums text-warning-ink">
+              يُفتح الحجز في {formatDateTime(batch.pickupWindowStart)}
+            </p>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-primary w-full"
+              disabled={ended}
+              onClick={onReserve}
+              data-testid={`button-reserve-${batch.id}`}
+            >
+              {ended ? 'انتهت المهلة' : 'حجز الدفعة كاملة'}
+            </button>
+          )}
+          <Link
+            to={`/charity/batches/${batch.id}`}
+            className="btn btn-outline w-full"
+            aria-label={`تفاصيل ${batch.title}`}
+            data-testid={`link-batch-${batch.id}`}
+          >
+            عرض التفاصيل
+          </Link>
+        </div>
       </div>
     </article>
   );
@@ -142,7 +174,13 @@ const CLAIM_COLUMNS: Column<Claim>[] = [
   {
     label: 'الدفعة',
     render: (claim) => (
-      <span className="font-semibold">{claim.batchTitle}</span>
+      <Link
+          to={`/charity/claims/${claim.id}`}
+          className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline"
+          data-testid={`link-claim-${claim.id}`}
+        >
+          {claim.batchTitle}
+        </Link>
     ),
   },
   { label: 'المتبرع', render: (claim) => claim.donorName },
@@ -181,7 +219,10 @@ const CLAIM_COLUMNS: Column<Claim>[] = [
   },
 ];
 
-const NO_FILTERS = { food: 'all', size: 'all', transport: 'all', sort: 'time' };
+const NO_FILTERS = {
+  q: '',
+  food: 'all', size: 'all', transport: 'all', sort: 'time',
+};
 
 const SELECTS: {
   key: keyof typeof NO_FILTERS;
@@ -219,8 +260,17 @@ const SELECTS: {
 ];
 
 function applyFilters(batches: Batch[], filters: typeof NO_FILTERS): Batch[] {
+  const needle = filters.q.trim().toLowerCase();
   return batches
-    .filter(({ foodType, requiredTransport, estimatedQuantity: n }) => {
+    .filter((batch) => {
+      const { foodType, requiredTransport, estimatedQuantity: n } = batch;
+      if (
+        needle &&
+        ![batch.title, batch.donorName, batch.locationAddress].some((value) =>
+          value.toLowerCase().includes(needle),
+        )
+      )
+        return false;
       if (filters.food !== 'all' && foodType !== filters.food) return false;
       if (
         filters.transport !== 'all' &&
@@ -242,6 +292,7 @@ function applyFilters(batches: Batch[], filters: typeof NO_FILTERS): Batch[] {
 export default function CharityDashboard() {
   usePageTitle('لوحة الجمعية');
   const [filters, setFilters] = useState(NO_FILTERS);
+  const [reserveId, setReserveId] = useState<number | null>(null);
   const dashboard = useGetCharityDashboard({
     query: {
       queryKey: getGetCharityDashboardQueryKey(),
@@ -301,6 +352,26 @@ export default function CharityDashboard() {
                     aria-label="تصفية التبرعات"
                     className="panel grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-4 xl:gap-4"
                   >
+                    <div className="relative sm:col-span-2 xl:col-span-4">
+                      <Search
+                        className="pointer-events-none absolute right-3.5 top-3.5 size-4 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                      <input
+                        type="search"
+                        aria-label="البحث في التبرعات المتاحة"
+                        placeholder="ابحث بالدفعة أو المتبرع أو المنطقة"
+                        className="field pr-10"
+                        value={filters.q}
+                        onChange={(event) =>
+                          setFilters((current) => ({
+                            ...current,
+                            q: event.target.value,
+                          }))
+                        }
+                        data-testid="input-search-batches"
+                      />
+                    </div>
                     {SELECTS.map((select) => (
                       <select
                         key={select.key}
@@ -328,7 +399,11 @@ export default function CharityDashboard() {
                       <h2 className="sr-only">الدفعات المؤهلة</h2>
                       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                         {batches.map((batch) => (
-                          <BatchCard key={batch.id} batch={batch} />
+                          <BatchCard
+                            key={batch.id}
+                            batch={batch}
+                            onReserve={() => setReserveId(batch.id)}
+                          />
                         ))}
                       </div>
                     </section>
@@ -399,6 +474,15 @@ export default function CharityDashboard() {
                     <SectionHeading
                       title="وسائل النقل"
                       description="المركبات المسجّلة لجمعيتك"
+                      aside={
+                        <Link
+                          to="/charity/vehicles"
+                          className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline"
+                          data-testid="link-manage-vehicles"
+                        >
+                          إدارة
+                        </Link>
+                      }
                     />
                   </div>
                   {data.vehicles.length ? (
@@ -440,6 +524,12 @@ export default function CharityDashboard() {
           );
         }}
       </QueryView>
+      {reserveId === null ? null : (
+        <ReserveDialog
+          batchId={reserveId}
+          onClose={() => setReserveId(null)}
+        />
+      )}
     </>
   );
 }
